@@ -1,8 +1,8 @@
 # What's new in Lunar v2
 
 Lunar v2 is a ground-up modernisation of the headless commerce core. This is a
-short tour of the headline changes and why they matter. It is still in active
-development and the API is unstable — expect breaking changes between alphas.
+short tour of the headline changes and why they matter. It is in beta: the API
+is close to final, but breaking changes are still possible before 2.0.0.
 
 Full design detail for every item lives in `specs/` (one file per change);
 `TODO.md` tracks what is shipped and what is still to come.

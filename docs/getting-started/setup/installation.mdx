@@ -6,7 +6,7 @@ description: "Add Lunar to a Laravel application with Composer."
 Lunar integrates into an existing Laravel application as a set of Composer packages. This guide walks through installing the headless core and an admin panel.
 
 <Warning>
-Lunar v2 is in alpha. The version constraints below may need an explicit alpha flag (for example `@alpha`, or a `minimum-stability: dev` / `prefer-stable: false` entry in `composer.json`) until a stable v2 tag is published. APIs and config keys can still change before release.
+Lunar v2 is in beta. Until 2.0.0 is released, require each `lunarphp/*` package with the `^2.0@beta` constraint, as shown below. Without it, Composer only considers stable releases. APIs and config keys can still change before 2.0.0.
 </Warning>
 
 ## Requirements
@@ -25,7 +25,7 @@ Lunar v2 splits what was previously a single `lunarphp/lunar` package into a hea
 ## 1. Install the core package
 
 ```sh
-composer require lunarphp/core
+composer require lunarphp/core:^2.0@beta
 ```
 
 This is the headless commerce core: models, actions, carts, orders, pricing, tax, and the rest of the domain. It has no admin UI.
@@ -41,7 +41,7 @@ Install one panel package alongside the core. Each is an equal, explicit choice 
 | `lunarphp/filament` | [Filament components, widgets, and schemas](/addons/filament/overview) for building a custom Filament v5 panel. |
 
 ```sh
-composer require lunarphp/panel
+composer require lunarphp/panel:^2.0@beta
 ```
 
 <Info>
