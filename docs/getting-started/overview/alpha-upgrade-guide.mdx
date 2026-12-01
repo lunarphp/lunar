@@ -3,13 +3,13 @@ title: "Upgrading from an Alpha"
 description: "Database changes made to the v2 baseline migrations during the 2.0 alpha, and how to bring an alpha install up to date."
 ---
 
-This page lists every database change made during the 2.0 alpha releases, so an application installed on an alpha can catch up with the current schema.
+This page lists every change made to the v2 baseline migrations from the 2.0 alpha releases up to 2.0.0-beta.1, so an application installed on an alpha can catch up with the current schema.
 
 ## Why alpha installs need this
 
 Lunar v2 ships a flat baseline: one migration per table, dated `2026_01_01_*`. While v2 was in alpha, schema changes were folded into those baseline migrations instead of being added as new migrations. An application that already ran a baseline migration does not run it again, so it never receives the columns that were added to that migration later.
 
-Alpha releases were not intended for production use. If an application was built on one anyway, it needs a migration of its own to add the missing columns. After 2.0.0 is released, every schema change ships as a new migration and this page no longer grows.
+Alpha releases were not intended for production use. If an application was built on one anyway, it needs a migration of its own to add the missing columns. From 2.0.0-beta.1 onward, the baseline migrations no longer change: every schema change ships as a new migration that `php artisan migrate` runs, so this page no longer grows.
 
 <Note>
 New migration files are not a problem. `php artisan migrate` runs any Lunar migration that is not yet recorded in the `migrations` table, such as `create_refund_lines_table`. Only changes made to a migration the application has already run need the steps on this page.
@@ -106,9 +106,9 @@ A `NULL` totals column means the cart has not been calculated yet, so existing c
 
 Released November 11, 2026. This release made no changes to existing tables. It changed `2026_01_03_000013_add_can_manage_shipping_permission` to resolve the auth guard through core, which only matters for an application that has not run it yet.
 
-### Next release
+### 2.0.0-beta.1
 
-Changes made since 2.0.0-alpha.9.
+Released December 1, 2026. This is the last release that changed existing migrations.
 
 | Table | Change | Reference |
 | --- | --- | --- |
@@ -153,7 +153,7 @@ These migrations shipped in an alpha and were later folded into the baseline. Th
 | `2026_01_01_000069_add_region_id_to_carts_and_orders` | `create_carts_table`, `create_orders_table` and `create_regions_table` |
 | `2026_01_01_000070_drop_price_display_from_tax_zones` | `create_tax_zones_table` |
 | `2026_07_16_000000_add_preferred_locale_to_staff_table` | `create_staff_table` |
-| `2026_01_01_000055_create_cart_line_discount_table` | Removed. The table was never used; see `cart_line_discount` under Next release. |
+| `2026_01_01_000055_create_cart_line_discount_table` | Removed. The table was never used; see `cart_line_discount` under 2.0.0-beta.1. |
 
 The schema these migrations produced is unchanged, so an application that ran them needs no schema change. The leftover rows are harmless, but `php artisan migrate:rollback` reports them as not found. Delete them once the catch-up migration has run:
 
