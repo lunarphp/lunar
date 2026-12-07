@@ -238,17 +238,26 @@ Three ready-made components pair with the composable:
 
 All three are exported from `@lunarphp/panel` alongside `useEditDraft`, so an [add-on](/admin/extending/addons)'s own drafted edit page builds on exactly the same pieces as a first-party one.
 
-Pages that are not drafted, such as the settings edit pages, use a plain Inertia form and prompt before leaving through `useLeaveGuard`, also exported from `@lunarphp/panel`:
+Pages that are not drafted, such as the create pages and the settings edit pages, use `usePanelForm`, exported from `@lunarphp/panel`. It returns a plain Inertia form and prompts before staff leave the page while the form is dirty:
 
 ```ts
-import { useLeaveGuard, usePanelForm } from '@lunarphp/panel';
+import { usePanelForm } from '@lunarphp/panel';
 
 const form = usePanelForm({ name: props.record.name });
+```
+
+A page that uses Inertia's own `useForm` gets the same prompt by calling `useLeaveGuard`, also exported from `@lunarphp/panel`. Do not call it on a page that uses `usePanelForm`, which already guards, or staff are asked twice:
+
+```ts
+import { useForm } from '@inertiajs/vue3';
+import { useLeaveGuard } from '@lunarphp/panel';
+
+const form = useForm({ name: props.record.name });
 
 useLeaveGuard(() => form.isDirty);
 ```
 
-While the callback returns `true`, an Inertia visit to another page asks for confirmation and a hard navigation (closing the tab, refreshing) shows the browser's own prompt. Saves, validation-error redirects, visits that stay on the page and actions posted from the page's own dialogs do not prompt, and Inertia clears `isDirty` after a successful save. Keep every value the page saves in the form, so the guard sees it.
+While the form is dirty, an Inertia visit to another page asks for confirmation and a hard navigation (closing the tab, refreshing) shows the browser's own prompt. Saves, validation-error redirects, visits that stay on the page and actions posted from the page's own dialogs do not prompt, and Inertia clears `isDirty` after a successful save. Keep every value the page saves in the form, so the guard sees it.
 
 ## Expiry
 
