@@ -112,6 +112,8 @@ it('renders the order view with shaped props', function () {
             ->where('totals.total', '£120.00')
             ->where('totals.refunded', '£20.00')
             ->where('totals.net', '£100.00')
+            ->where('currency.code', $order->currency->code)
+            ->where('currency.decimal_places', $order->currency->decimal_places)
             ->has('transactions', 2)
             ->where('billingAddress.first_name', 'Ada')
             ->where('shippingAddress.city', 'London')

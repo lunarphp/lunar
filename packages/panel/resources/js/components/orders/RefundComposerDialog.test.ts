@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { nextTick } from 'vue';
+import { createI18n } from 'vue-i18n';
 import RefundComposerDialog from './RefundComposerDialog.vue';
 import type { RefundableLineData, ShippingLineData } from './types';
 
@@ -103,6 +104,38 @@ describe('RefundComposerDialog', () => {
 
         expect(confirmButton().hasAttribute('disabled')).toBe(false);
         expect(body().textContent).toContain('orders.refund_total');
+    });
+
+    it('shows the refund total in the order currency', async () => {
+        wrapper = mount(RefundComposerDialog, {
+            props: {
+                open: true,
+                lines: [line({ refund_unit_amount: 89 })],
+                shippingLines: [],
+                charges: [{ id: 1, reference: 'ch_1', amount: 686, amount_formatted: '£686.00' }],
+                availableToRefund: 686,
+                availableToRefundFormatted: '£686.00',
+                currency: { code: 'GBP', decimal_places: 2 },
+                url: '/refund',
+            },
+            global: {
+                plugins: [
+                    createI18n({
+                        legacy: false,
+                        locale: 'en',
+                        messages: { en: { orders: { refund_total: 'Refunding {amount}' } } },
+                        missingWarn: false,
+                        fallbackWarn: false,
+                    }),
+                ],
+            },
+            attachTo: document.body,
+        });
+        await nextTick();
+
+        await setQuantity('1');
+
+        expect(body().textContent).toContain('Refunding £89.00');
     });
 
     it('disables confirm when nothing is refundable', async () => {
