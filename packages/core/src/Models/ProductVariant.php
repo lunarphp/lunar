@@ -138,16 +138,31 @@ class ProductVariant extends Base implements HasThumbnailImage, Purchasable, Tra
         return $this->belongsTo(TaxClass::class);
     }
 
+    /**
+     * The option values that make up this variant, in the order the product
+     * lists its options (Size before Colour), then by each value's position
+     * within its option. Labels such as getOption() join them in this order.
+     */
     public function values(): BelongsToMany
     {
         $prefix = config('lunar.database.table_prefix');
+        $pivot = "{$prefix}product_option_value_product_variant";
+
+        $optionPosition = $this->getConnection()
+            ->table("{$prefix}product_product_option as option_order")
+            ->join("{$prefix}product_variants as option_order_variant", 'option_order_variant.product_id', '=', 'option_order.product_id')
+            ->whereColumn('option_order_variant.id', "{$pivot}.variant_id")
+            ->whereColumn('option_order.product_option_id', "{$prefix}product_option_values.product_option_id")
+            ->select('option_order.position')
+            ->limit(1);
 
         return $this->belongsToMany(
             ProductOptionValue::class,
-            "{$prefix}product_option_value_product_variant",
+            $pivot,
             'variant_id',
             'value_id'
         )->withTimestamps()
+            ->orderBy($optionPosition)
             ->orderBy('position')
             ->orderByPivot('id');
     }
