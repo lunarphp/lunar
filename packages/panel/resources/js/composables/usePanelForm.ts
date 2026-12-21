@@ -3,6 +3,7 @@ import { useForm, usePage, type InertiaForm } from '@inertiajs/vue3';
 import type { FormDataType } from '@inertiajs/core';
 import { clone, encode } from './formValues';
 import { sliceFormKey, type SliceForm } from './sliceForm';
+import { useLeaveGuard } from './useLeaveGuard';
 
 // The shared prop is absent outside an Inertia page (unit tests, tooling).
 function sharedSliceValues(): Record<string, unknown> {
@@ -19,7 +20,9 @@ function sharedSliceValues(): Record<string, unknown> {
  * useFormSlice() claims its namespace: the namespace's keys are seeded from
  * the shared formSliceValues prop into the form's data and defaults, so they
  * post with the form and nothing else changes for a page nobody extends.
- * Returns the Inertia form unchanged, so page code reads as before.
+ * Staff are asked before leaving the page while the form is dirty (see
+ * useLeaveGuard). Returns the Inertia form unchanged, so page code reads as
+ * before.
  */
 export function usePanelForm<T extends FormDataType<T>>(initial: T): InertiaForm<T> {
     // useForm's precognition constraint is a private type; the data shape is
@@ -63,6 +66,7 @@ export function usePanelForm<T extends FormDataType<T>>(initial: T): InertiaForm
 
     if (getCurrentInstance()) {
         provide(sliceFormKey, host);
+        useLeaveGuard(() => form.isDirty);
     }
 
     return form;

@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { usePanelForm } from '../../../composables/usePanelForm';
-import { useLeaveGuard } from '../../../composables/useLeaveGuard';
 import { useI18n } from 'vue-i18n';
 import { type BreadcrumbItem } from '../../../components/Breadcrumbs.vue';
 import Button from '../../../components/Button.vue';
@@ -61,8 +60,6 @@ const form = usePanelForm({
     country_id: (props.location.country_id ?? '') as number | string,
     contact_phone: props.location.contact_phone ?? '',
 });
-
-useLeaveGuard(() => form.isDirty);
 
 const addressFields = ['line_one', 'line_two', 'line_three', 'city', 'state', 'postcode', 'contact_phone'] as const;
 

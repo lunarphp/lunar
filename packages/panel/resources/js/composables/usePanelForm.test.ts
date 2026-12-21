@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
-import { mount } from '@vue/test-utils';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { router } from '@inertiajs/vue3';
 import { usePanelForm } from './usePanelForm';
 import { useAddonFormSlice, type FormSlice } from './useFormSlice';
 
@@ -12,6 +13,8 @@ vi.mock('@inertiajs/vue3', async (importOriginal) => ({
 }));
 
 describe('usePanelForm', () => {
+    enableAutoUnmount(afterEach);
+
     afterEach(() => {
         delete pageProps.formSliceValues;
     });
@@ -60,5 +63,52 @@ describe('usePanelForm', () => {
         // Inertia recomputes its own isDirty in a watcher.
         await nextTick();
         expect(form?.isDirty).toBe(true);
+    });
+
+    it('asks before leaving the page only while the form is dirty', async () => {
+        const confirmMock = vi.fn().mockReturnValue(false);
+        vi.stubGlobal('confirm', confirmMock);
+
+        let form: ReturnType<typeof usePanelForm<{ name: string }>> | undefined;
+
+        const Page = defineComponent({
+            setup() {
+                form = usePanelForm({ name: '' });
+
+                return () => null;
+            },
+        });
+
+        const wrapper = mount(Page);
+        // Registered after the guard, so it sees each visit the guard lets
+        // through and cancels it before any request is sent.
+        const cancelVisits = router.on('before', (event) => event.preventDefault());
+        const leave = (): boolean => {
+            const event = new Event('beforeunload', { cancelable: true });
+            window.dispatchEvent(event);
+
+            return event.defaultPrevented;
+        };
+
+        router.visit('/panel/brands');
+        expect(confirmMock).not.toHaveBeenCalled();
+        expect(leave()).toBe(false);
+
+        form!.name = 'Acme';
+        await nextTick();
+
+        router.visit('/panel/brands');
+        expect(confirmMock).toHaveBeenCalledTimes(1);
+        expect(leave()).toBe(true);
+
+        wrapper.unmount();
+        confirmMock.mockClear();
+
+        router.visit('/panel/brands');
+        expect(confirmMock).not.toHaveBeenCalled();
+        expect(leave()).toBe(false);
+
+        cancelVisits();
+        vi.unstubAllGlobals();
     });
 });
