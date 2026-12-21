@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Lunar\Core\Exceptions\InvalidMinorUnitsException;
+use Lunar\Core\Exceptions\InvalidMoneyAmountException;
 use Lunar\Core\Models\Currency;
 use Lunar\Core\Models\Language;
 use Lunar\Core\Models\Order;
@@ -81,5 +81,5 @@ test('refuses an amount that is not a whole number of minor units', function () 
     expect(fn () => Transaction::factory()->create([
         'order_id' => $order->id,
         'amount' => 12.99,
-    ]))->toThrow(InvalidMinorUnitsException::class);
+    ]))->toThrow(InvalidMoneyAmountException::class);
 });

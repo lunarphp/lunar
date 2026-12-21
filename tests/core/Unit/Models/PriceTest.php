@@ -3,7 +3,7 @@
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Lunar\Core\DataObjects\PriceValue;
-use Lunar\Core\Exceptions\InvalidMinorUnitsException;
+use Lunar\Core\Exceptions\InvalidMoneyAmountException;
 use Lunar\Core\Models\Channel;
 use Lunar\Core\Models\Country;
 use Lunar\Core\Models\Currency;
@@ -76,7 +76,7 @@ test('refuses a price that is not a whole number of minor units', function (stri
         'price' => 1299,
         $column => $value,
         'min_quantity' => 1,
-    ]))->toThrow(InvalidMinorUnitsException::class);
+    ]))->toThrow(InvalidMoneyAmountException::class);
 
     $this->assertDatabaseCount((new Price)->getTable(), 0);
 })->with([

@@ -13,7 +13,7 @@ Money in Lunar is always an integer in the currency's smallest unit (minor units
 - **`Lunar\Core\Pricing\PriceCalculatorInterface`**: rounding-sensitive arithmetic (percentages, tax, distribution, major/minor conversion).
 - **`Lunar\Core\Pricing\PriceFormatterInterface`**: turns a minor-unit integer into a decimal or a localized currency string.
 
-Models that hold a money column (`Lunar\Core\Models\Price`, `Order`, `OrderLine`, `Transaction`, …) cast that column with `Lunar\Core\Casts\MinorUnits` and pick up `format()` and `decimal()` helper methods through the `Lunar\Core\Models\Concerns\FormatsPrices` trait, so the ergonomics of a rich price object are available without allocating one on every attribute read. Values built at runtime that are not backed by a model column (a computed cart line discount, a tax-adjusted display price) use `Lunar\Core\DataObjects\PriceValue`, a small immutable wrapper around the same integer-plus-currency shape.
+Models that hold a money column (`Lunar\Core\Models\Price`, `Order`, `OrderLine`, `Transaction`, …) cast that column with `Lunar\Core\Casts\MoneyAmount` and pick up `format()` and `decimal()` helper methods through the `Lunar\Core\Models\Concerns\FormatsPrices` trait, so the ergonomics of a rich price object are available without allocating one on every attribute read. Values built at runtime that are not backed by a model column (a computed cart line discount, a tax-adjusted display price) use `Lunar\Core\DataObjects\PriceValue`, a small immutable wrapper around the same integer-plus-currency shape.
 
 ## The Price model
 
@@ -35,7 +35,7 @@ Lunar\Core\Models\Price
 | `created_at` | `timestamp` | |
 | `updated_at` | `timestamp` | |
 
-`price` and `list_price` are cast with `Lunar\Core\Casts\MinorUnits`, which reads them as plain integers and refuses a value that is not a whole number of minor units. Writing `'price' => 12.99` throws `Lunar\Core\Exceptions\InvalidMinorUnitsException`. Write `1299` for 12.99 in a two-decimal currency. `list_price` was named `compare_price` prior to v2.
+`price` and `list_price` are cast with `Lunar\Core\Casts\MoneyAmount`, which reads them as plain integers and refuses a value that is not a whole number of minor units. Writing `'price' => 12.99` throws `Lunar\Core\Exceptions\InvalidMoneyAmountException`. Write `1299` for 12.99 in a two-decimal currency. `list_price` was named `compare_price` prior to v2.
 
 ### Relationships
 
@@ -442,11 +442,11 @@ return [
 
 ## Adding price formatting to your own models
 
-A model implements `Lunar\Core\Contracts\HasCurrency`, uses `Lunar\Core\Models\Concerns\FormatsPrices`, and casts its money columns with `Lunar\Core\Casts\MinorUnits`, the same approach every priced model in core uses:
+A model implements `Lunar\Core\Contracts\HasCurrency`, uses `Lunar\Core\Models\Concerns\FormatsPrices`, and casts its money columns with `Lunar\Core\Casts\MoneyAmount`, the same approach every priced model in core uses:
 
 ```php
 use Illuminate\Database\Eloquent\Model;
-use Lunar\Core\Casts\MinorUnits;
+use Lunar\Core\Casts\MoneyAmount;
 use Lunar\Core\Contracts\HasCurrency;
 use Lunar\Core\Models\Concerns\FormatsPrices;
 use Lunar\Core\Models\Currency;
@@ -456,7 +456,7 @@ class MyModel extends Model implements HasCurrency
     use FormatsPrices;
 
     protected $casts = [
-        'price' => MinorUnits::class,
+        'price' => MoneyAmount::class,
     ];
 
     public function resolveCurrency(): Currency

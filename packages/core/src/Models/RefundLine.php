@@ -5,7 +5,7 @@ namespace Lunar\Core\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
-use Lunar\Core\Casts\MinorUnits;
+use Lunar\Core\Casts\MoneyAmount;
 use Lunar\Core\Database\Factories\RefundLineFactory;
 use Lunar\Core\Models\Concerns\HasMacros;
 use Lunar\Core\Models\Concerns\HasPublicId;
@@ -38,7 +38,7 @@ class RefundLine extends Base
      */
     protected $casts = [
         'quantity' => 'integer',
-        'amount' => MinorUnits::class,
+        'amount' => MoneyAmount::class,
     ];
 
     /**

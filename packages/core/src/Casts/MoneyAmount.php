@@ -4,7 +4,7 @@ namespace Lunar\Core\Casts;
 
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
-use Lunar\Core\Exceptions\InvalidMinorUnitsException;
+use Lunar\Core\Exceptions\InvalidMoneyAmountException;
 
 /**
  * A money column holding a whole number of the currency's smallest unit.
@@ -14,7 +14,7 @@ use Lunar\Core\Exceptions\InvalidMinorUnitsException;
  * value is refused instead, because a bare number can't be converted without
  * guessing whether it is in minor or major units.
  */
-class MinorUnits implements CastsAttributes
+class MoneyAmount implements CastsAttributes
 {
     /**
      * @param  Model  $model
@@ -27,7 +27,7 @@ class MinorUnits implements CastsAttributes
     /**
      * @param  Model  $model
      *
-     * @throws InvalidMinorUnitsException
+     * @throws InvalidMoneyAmountException
      */
     public function set($model, string $key, mixed $value, array $attributes): ?int
     {
@@ -36,7 +36,7 @@ class MinorUnits implements CastsAttributes
         }
 
         if (! is_numeric($value) || floor((float) $value) != (float) $value) {
-            throw new InvalidMinorUnitsException(
+            throw new InvalidMoneyAmountException(
                 "{$key} must be a whole number of the currency's smallest unit, got ".var_export($value, true)
             );
         }
