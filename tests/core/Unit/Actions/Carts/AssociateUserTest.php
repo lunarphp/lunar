@@ -2,7 +2,6 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Lunar\Actions\Carts\AssociateUser;
-use Lunar\Facades\CartSession;
 use Lunar\Models\Cart;
 use Lunar\Models\Channel;
 use Lunar\Models\Currency;
@@ -137,8 +136,8 @@ test('does not merge a user cart from a different channel', function () {
         'currency_id' => $currency->id,
     ]);
 
-    CartSession::setChannel($channelB);
-
+    // The session stays on the default channel A: the lookup must follow
+    // the cart being associated, not the session's channel.
     $action = new AssociateUser;
     $action->execute($guestCartOnChannelB, $user, 'merge');
 
@@ -181,8 +180,8 @@ test('does not override with a user cart from a different channel', function () 
         'currency_id' => $currency->id,
     ]);
 
-    CartSession::setChannel($channelB);
-
+    // The session stays on the default channel A: the lookup must follow
+    // the cart being associated, not the session's channel.
     $action = new AssociateUser;
     $action->execute($guestCartOnChannelB, $user, 'override');
 

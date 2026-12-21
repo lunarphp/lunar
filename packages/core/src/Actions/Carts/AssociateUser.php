@@ -4,7 +4,6 @@ namespace Lunar\Actions\Carts;
 
 use Lunar\Actions\AbstractAction;
 use Lunar\Base\LunarUser;
-use Lunar\Facades\CartSession;
 use Lunar\Models\Cart;
 use Lunar\Models\Contracts\Cart as CartContract;
 
@@ -20,7 +19,7 @@ class AssociateUser extends AbstractAction
         /** @var Cart $userCart */
         if ($policy == 'merge') {
             $userCart = Cart::whereUserId($user->getKey())
-                ->where('channel_id', CartSession::getChannel()->id)
+                ->where('channel_id', $cart->channel_id)
                 ->active()->unMerged()->latest()->first();
             if ($userCart) {
                 app(MergeCart::class)->execute($cart, $userCart);
@@ -29,7 +28,7 @@ class AssociateUser extends AbstractAction
 
         if ($policy == 'override') {
             $userCart = Cart::whereUserId($user->getKey())
-                ->where('channel_id', CartSession::getChannel()->id)
+                ->where('channel_id', $cart->channel_id)
                 ->active()->unMerged()->latest()->first();
             if ($userCart && $userCart->id != $cart->id) {
                 $userCart->update([
