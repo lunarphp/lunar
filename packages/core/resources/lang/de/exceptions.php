@@ -9,6 +9,7 @@ return [
     'carts.billing_missing' => 'Eine Rechnungsadresse ist erforderlich',
     'carts.billing_incomplete' => 'Die Rechnungsadresse ist unvollständig',
     'carts.order_exists' => 'Für diesen Warenkorb existiert bereits eine Bestellung',
+    'carts.discount_usage_limit_reached' => 'Der Rabatt ":name" hat sein Nutzungslimit erreicht',
     'carts.shipping_option_missing' => 'Eine gültige Versandart fehlt',
     'carts.line_unavailable' => 'Eine Position in diesem Warenkorb ist nicht mehr verfügbar (:identifier)',
     'carts.line_not_purchasable' => ':identifier kann in diesem Kanal oder von Ihrer Kundengruppe nicht gekauft werden',

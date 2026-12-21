@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'Төлбөрийн хаяг шаардлагатай',
     'carts.billing_incomplete' => 'Төлбөрийн хаяг бүрэн бус байна',
     'carts.order_exists' => 'Энэ сагсны захиалга аль хэдийн үүссэн байна',
+    'carts.discount_usage_limit_reached' => '":name" хөнгөлөлт ашиглах хязгаартаа хүрсэн байна',
     'carts.shipping_option_missing' => 'Хүргэлтийн сонголт байхгүй байна',
     'carts.line_unavailable' => 'Энэ сагсны нэг бараа боломжгүй болсон байна (:identifier)',
     'carts.line_not_purchasable' => ':identifier-г энэ суваг эсвэл таны хэрэглэгчийн бүлэг худалдан авах боломжгүй',

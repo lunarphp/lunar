@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'آدرس صورت‌حساب الزامی است.',
     'carts.billing_incomplete' => 'آدرس صورت‌حساب ناقص است.',
     'carts.order_exists' => 'برای این سبد از قبل سفارشی ثبت شده است.',
+    'carts.discount_usage_limit_reached' => 'تخفیف ":name" به سقف تعداد استفاده رسیده است',
     'carts.shipping_option_missing' => 'گزینه ارسال انتخاب نشده است.',
     'carts.line_unavailable' => 'یکی از اقلام این سبد دیگر در دسترس نیست (:identifier).',
     'carts.line_not_purchasable' => ':identifier در این کانال یا توسط گروه مشتری شما قابل خرید نیست.',

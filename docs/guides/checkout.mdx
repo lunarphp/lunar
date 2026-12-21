@@ -288,6 +288,8 @@ try {
 }
 ```
 
+If another checkout spends the last use of a discount after the cart was priced, `createOrder()` throws `Lunar\Exceptions\Carts\DiscountUsageLimitReachedException`, a `CartException`, and creates no order. Recalculate the cart and show the customer the new total before they pay. Creating the draft order before taking payment means this happens before any money moves.
+
 ### Checking if the Cart Can Create an Order
 
 To check whether the cart is ready without throwing exceptions, use `canCreateOrder()`:

@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'Cần có địa chỉ thanh toán',
     'carts.billing_incomplete' => 'Địa chỉ thanh toán chưa đầy đủ',
     'carts.order_exists' => 'Đã tồn tại đơn hàng cho giỏ hàng này',
+    'carts.discount_usage_limit_reached' => 'Mã giảm giá ":name" đã đạt giới hạn sử dụng',
     'carts.shipping_option_missing' => 'Thiếu tùy chọn vận chuyển',
     'carts.line_unavailable' => 'Một mặt hàng trong giỏ hàng này không còn khả dụng (:identifier)',
     'carts.line_not_purchasable' => ':identifier không thể được mua trong kênh này hoặc bởi nhóm khách hàng của bạn',
