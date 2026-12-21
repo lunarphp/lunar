@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Lunar\Core\Casts\DiscountBreakdown;
+use Lunar\Core\Casts\MinorUnits;
 use Lunar\Core\Casts\ShippingBreakdown;
 use Lunar\Core\Casts\TaxBreakdown;
 use Lunar\Core\Contracts\Actions\Fulfilment\CreatesFulfilment;
@@ -99,13 +100,13 @@ class Order extends Base implements HasCurrency
         'placed_at' => 'datetime',
         'closed_at' => 'datetime',
         'cancelled_at' => 'datetime',
-        'sub_total' => 'integer',
-        'discount_total' => 'integer',
+        'sub_total' => MinorUnits::class,
+        'discount_total' => MinorUnits::class,
         'discount_breakdown' => DiscountBreakdown::class,
         'shipping_breakdown' => ShippingBreakdown::class,
-        'tax_total' => 'integer',
-        'total' => 'integer',
-        'shipping_total' => 'integer',
+        'tax_total' => MinorUnits::class,
+        'total' => MinorUnits::class,
+        'shipping_total' => MinorUnits::class,
         'new_customer' => 'boolean',
         'payment_status' => PaymentStatus::class,
         'fulfilment_status' => FulfilmentStatus::class,

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Support\Carbon;
 use Lunar\Core\Actions\Orders\RefundOrder;
+use Lunar\Core\Casts\MinorUnits;
 use Lunar\Core\Contracts\HasCurrency;
 use Lunar\Core\Database\Factories\TransactionFactory;
 use Lunar\Core\Facades\Payments;
@@ -53,7 +54,7 @@ class Transaction extends Base implements HasCurrency
      */
     protected $casts = [
         'refund' => 'bool',
-        'amount' => 'integer',
+        'amount' => MinorUnits::class,
         'meta' => AsArrayObject::class,
     ];
 

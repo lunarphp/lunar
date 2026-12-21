@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
+use Lunar\Core\Casts\MinorUnits;
 use Lunar\Core\Casts\TaxBreakdown;
 use Lunar\Core\Contracts\HasCurrency;
 use Lunar\Core\Database\Factories\OrderLineFactory;
@@ -84,11 +85,11 @@ class OrderLine extends Base implements HasCurrency
         'quantity' => 'integer',
         'meta' => AsArrayObject::class,
         'tax_breakdown' => TaxBreakdown::class,
-        'unit_price' => 'integer',
-        'sub_total' => 'integer',
-        'tax_total' => 'integer',
-        'discount_total' => 'integer',
-        'total' => 'integer',
+        'unit_price' => MinorUnits::class,
+        'sub_total' => MinorUnits::class,
+        'tax_total' => MinorUnits::class,
+        'discount_total' => MinorUnits::class,
+        'total' => MinorUnits::class,
         'refunded_quantity' => 'integer',
     ];
 

@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Lunar\Core\DataObjects\PriceValue;
+use Lunar\Core\Exceptions\InvalidMinorUnitsException;
 use Lunar\Core\Models\Channel;
 use Lunar\Core\Models\Country;
 use Lunar\Core\Models\Currency;
@@ -60,6 +61,56 @@ test('price is cast as integer', function () {
 
     expect($price->price)->toBe(123);
 });
+
+test('refuses a price that is not a whole number of minor units', function (string $column, mixed $value) {
+    $variant = ProductVariant::factory()->create();
+
+    $currency = Currency::factory()->create([
+        'decimal_places' => 2,
+    ]);
+
+    expect(fn () => Price::factory()->create([
+        'currency_id' => $currency->id,
+        'priceable_id' => $variant->id,
+        'priceable_type' => $variant->getMorphClass(),
+        'price' => 1299,
+        $column => $value,
+        'min_quantity' => 1,
+    ]))->toThrow(InvalidMinorUnitsException::class);
+
+    $this->assertDatabaseCount((new Price)->getTable(), 0);
+})->with([
+    'float' => ['price', 12.99],
+    'half' => ['price', 12.5],
+    'decimal string' => ['price', '12.99'],
+    'three decimal places' => ['price', 12.995],
+    'formatted string' => ['price', '1,250.95'],
+    'list price' => ['list_price', 13.99],
+]);
+
+test('stores a whole number of minor units', function (mixed $value) {
+    $variant = ProductVariant::factory()->create();
+
+    $currency = Currency::factory()->create([
+        'decimal_places' => 2,
+    ]);
+
+    $price = Price::factory()->create([
+        'currency_id' => $currency->id,
+        'priceable_id' => $variant->id,
+        'priceable_type' => $variant->getMorphClass(),
+        'price' => $value,
+        'min_quantity' => 1,
+    ]);
+
+    expect($price->price)->toBe(1299)
+        ->and(Price::find($price->id)->price)->toBe(1299);
+})->with([
+    'integer' => [1299],
+    'digit string' => ['1299'],
+    'whole float' => [1299.0],
+    'whole decimal string' => ['1299.00'],
+]);
 
 test('format and decimal helpers expose currency-aware values', function () {
     $variant = ProductVariant::factory()->create();
