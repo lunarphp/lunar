@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb for the Lunar monorepo: PHP 8.4 with the extensions CI
+# and composer.json require, Composer 2, and vendor/ dependencies.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+step() { echo "==> $*"; STEP_START=$SECONDS; }
+done_step() { echo "    done in $((SECONDS - STEP_START))s"; }
+
+sudo_cmd=()
+[ "$(id -u)" -eq 0 ] || sudo_cmd=(sudo)
+
+step "System packages (PHP 8.4)"
+packages=(
+  php8.4-cli php8.4-bcmath php8.4-curl php8.4-gd php8.4-intl php8.4-mbstring
+  php8.4-sqlite3 php8.4-xml php8.4-zip unzip
+)
+missing=()
+for pkg in "${packages[@]}"; do
+  dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q "install ok installed" || missing+=("$pkg")
+done
+if [ "${#missing[@]}" -gt 0 ]; then
+  "${sudo_cmd[@]}" apt-get update -qq
+  DEBIAN_FRONTEND=noninteractive "${sudo_cmd[@]}" apt-get install -y -qq --no-install-recommends "${missing[@]}"
+fi
+php -v | head -1
+done_step
+
+step "Composer"
+if ! command -v composer >/dev/null 2>&1; then
+  tmp="$(mktemp)"
+  curl -fsSL --compressed -o "$tmp" https://getcomposer.org/download/latest-stable/composer.phar
+  "${sudo_cmd[@]}" install -m 0755 "$tmp" /usr/local/bin/composer
+  rm -f "$tmp"
+fi
+composer --version --no-ansi 2>/dev/null | head -1
+done_step
+
+# composer.lock is gitignored, so the first run resolves dependencies. Later
+# runs install from the restored lock unless composer.json changed since.
+step "Composer dependencies"
+export COMPOSER_NO_INTERACTION=1
+if [ -f composer.lock ] && composer validate --no-check-all --no-check-publish --check-lock -q >/dev/null 2>&1; then
+  composer install --no-progress --prefer-dist
+else
+  composer update --no-progress --prefer-dist
+fi
+done_step
