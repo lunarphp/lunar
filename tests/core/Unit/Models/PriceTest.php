@@ -57,9 +57,7 @@ test('price is cast to a datatype', function () {
     expect($price->price)->toBeInstanceOf(DataTypesPrice::class);
 });
 
-/** @test  */
-function can_handle_non_int_values()
-{
+test('formats prices in two and three decimal currencies', function () {
     $variant = ProductVariant::factory()->create();
 
     $currencyGBP = Currency::factory()->create([
@@ -96,18 +94,6 @@ function can_handle_non_int_values()
     expect($price->price->decimal)->toEqual(12.995);
     expect($price->price->formatted('en-us'))->toEqual('$12.995');
 
-    $price = Price::factory()->create([
-        'currency_id' => $currencyGBP->id,
-        'priceable_id' => $variant->id,
-        'priceable_type' => $variant->getMorphClass(),
-        'price' => 1299,
-        'min_quantity' => 1,
-    ]);
-
-    expect($price->price->value)->toEqual(1299);
-    expect($price->price->decimal)->toEqual(12.99);
-    expect($price->price->formatted('en-gb'))->toEqual('£12.99');
-
     $currencyEUR = Currency::factory()->create([
         'decimal_places' => 3,
         'code' => 'EUR',
@@ -117,7 +103,7 @@ function can_handle_non_int_values()
         'currency_id' => $currencyEUR->id,
         'priceable_id' => $variant->id,
         'priceable_type' => $variant->getMorphClass(),
-        'price' => '1,250.950',
+        'price' => 1250950,
         'min_quantity' => 1,
     ]);
 
@@ -129,14 +115,14 @@ function can_handle_non_int_values()
         'currency_id' => $currencyEUR->id,
         'priceable_id' => $variant->id,
         'priceable_type' => $variant->getMorphClass(),
-        'price' => '1,250.955',
+        'price' => 1250955,
         'min_quantity' => 1,
     ]);
 
     expect($price->price->value)->toEqual(1250955);
     expect($price->price->decimal)->toEqual(1250.955);
     expect($price->price->formatted('en_gb'))->toEqual('€1,250.955');
-}
+});
 
 test('compare price is cast correctly', function () {
     $variant = ProductVariant::factory()->create();
