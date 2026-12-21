@@ -5,13 +5,13 @@ namespace Lunar\Filament\Forms\Components\Support;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Laravel\Scout\Builder as ScoutBuilder;
 use Laravel\Scout\Searchable;
 use Lunar\Core\Enums\FieldTypeEnum;
 use Lunar\Core\Models\Attribute;
 
 use function Filament\Support\generate_search_column_expression;
-use function Filament\Support\generate_search_term_expression;
 
 /**
  * Single search backend shared by every Lunar selector component.
@@ -91,6 +91,20 @@ class RecordSearch
     }
 
     /**
+     * Lowercase the search term when the search is case-insensitive: when
+     * forced, or by default on PostgreSQL, to match lowercased columns.
+     *
+     * Filament's `generate_search_term_expression()` used to do this, but
+     * from Filament 5.12.6 it builds a SQL expression for its own queries.
+     */
+    public static function searchTerm(string $search, ?bool $isForcedCaseInsensitive, Connection $connection): string
+    {
+        $isForcedCaseInsensitive ??= $connection->getDriverName() === 'pgsql';
+
+        return $isForcedCaseInsensitive ? Str::lower($search) : $search;
+    }
+
+    /**
      * Build a translated-attribute DB query mirroring the legacy
      * `get_search_builder()` helper.
      *
@@ -103,7 +117,7 @@ class RecordSearch
         /** @var Connection $connection */
         $connection = $query->getConnection();
 
-        $search = generate_search_term_expression($search, true, $connection);
+        $search = static::searchTerm($search, true, $connection);
 
         foreach (explode(' ', $search) as $word) {
             $query->where(function (Builder $query) use ($model, $word, $connection): void {

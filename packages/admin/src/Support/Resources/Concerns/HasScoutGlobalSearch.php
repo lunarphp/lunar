@@ -7,8 +7,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Lunar\Filament\Forms\Components\Support\RecordSearch;
 
-use function Filament\Support\generate_search_term_expression;
-
 /**
  * @deprecated since v2 — replaced by `Lunar\Filament\GlobalSearch\Concerns\HasLunarGlobalSearch`
  * paired with a per-model `GlobalSearchDescriptor`. This trait now delegates
@@ -27,7 +25,7 @@ trait HasScoutGlobalSearch
         /** @var Connection $databaseConnection */
         $databaseConnection = $query->getConnection();
 
-        $search = generate_search_term_expression($search, static::isGlobalSearchForcedCaseInsensitive(), $databaseConnection);
+        $search = RecordSearch::searchTerm($search, static::isGlobalSearchForcedCaseInsensitive(), $databaseConnection);
 
         $attributes = RecordSearch::globallySearchableAttributes(
             static::getModel(),

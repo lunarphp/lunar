@@ -12,6 +12,7 @@ use Lunar\Core\Models\Order;
 use Lunar\Core\Models\OrderAddress;
 use Lunar\Core\Models\Product;
 use Lunar\Core\Models\ProductVariant;
+use Lunar\Filament\Forms\Components\Support\RecordSearch;
 use Lunar\Tests\Admin\Feature\Filament\TestCase;
 
 uses(TestCase::class)
@@ -127,3 +128,12 @@ it('can search product', function () {
         ->assertDispatched('open-global-search-results')
         ->assertSee($record->variants->first()->sku);
 });
+
+it('matches records in record search whatever the case of the search term', function () {
+    Language::factory()->create(['default' => true]);
+
+    $acme = Brand::factory()->create(['name' => 'Acme Widgets']);
+    Brand::factory()->create(['name' => 'Globex']);
+
+    expect(RecordSearch::for(Brand::class, 'ACME widgets')->pluck('id')->all())->toBe([$acme->id]);
+})->group('cross-db');
