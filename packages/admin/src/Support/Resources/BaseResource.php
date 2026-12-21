@@ -8,6 +8,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Lunar\Admin\Support\Concerns\CallsHooks;
 use Lunar\Admin\Support\Resources\Concerns\ExtendsForms;
 use Lunar\Admin\Support\Resources\Concerns\ExtendsPages;
@@ -18,8 +19,6 @@ use Lunar\Base\Traits\Searchable;
 use Lunar\FieldTypes\TranslatedText;
 use Lunar\Models\Attribute;
 use ReflectionClass;
-
-use function Filament\Support\generate_search_term_expression;
 
 class BaseResource extends Resource
 {
@@ -91,7 +90,11 @@ class BaseResource extends Resource
             /** @var Connection $databaseConnection */
             $databaseConnection = $query->getConnection();
 
-            $search = generate_search_term_expression($search, static::isGlobalSearchForcedCaseInsensitive(), $databaseConnection);
+            // Filament before 4.17.5 expects a lowercased search when the search is forced case insensitive.
+            // Later versions also lowercase it in the query, so lowercasing it here is harmless.
+            if (static::isGlobalSearchForcedCaseInsensitive() ?? ($databaseConnection->getDriverName() === 'pgsql')) {
+                $search = Str::lower($search);
+            }
 
             foreach (explode(' ', $search) as $searchWord) {
                 $query->where(function (Builder $query) use ($searchWord) {
