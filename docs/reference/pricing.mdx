@@ -126,6 +126,10 @@ $priceModel = Price::create([
 $priceDataType = $priceModel->price;
 ```
 
+<Warning>
+Prices must be whole numbers of the smallest currency unit. A fractional value such as `12.99` throws `Lunar\Exceptions\InvalidDataTypeValueException` instead of being saved. Write `1299` for 12.99 in a two-decimal currency.
+</Warning>
+
 #### Raw value
 
 Return the raw integer value as stored in the database:
@@ -272,7 +276,7 @@ return [
 
 ## Model casting
 
-For custom models that need price formatting, Lunar provides a cast class. The only requirement is that the column stores an `integer` value.
+For custom models that need price formatting, Lunar provides a cast class. The only requirement is that the column stores an `integer` value. The cast refuses fractional values with `Lunar\Exceptions\InvalidDataTypeValueException`.
 
 ```php
 use Illuminate\Database\Eloquent\Model;
