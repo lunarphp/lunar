@@ -15,11 +15,20 @@ class GetTaxZonePostcode
      * country is known, only that country's postcode zones, and zones with no
      * country, are considered.
      *
+     * Spaces and letter case are ignored on both sides, since the panel saves
+     * postcodes without spaces and customers type them either way.
+     *
      * @param  string  $postcode
      * @return null|TaxZonePostcode
      */
     public function execute($postcode, ?int $countryId = null)
     {
+        $postcode = strtoupper(str_replace(' ', '', (string) $postcode));
+
+        if ($postcode === '') {
+            return null;
+        }
+
         $postcodeZone = $this->getZoneMatches($postcode, $countryId);
 
         if ($postcodeZone instanceof TaxZonePostcode) {
@@ -54,6 +63,7 @@ class GetTaxZonePostcode
     protected function getZoneMatches($postcode, ?int $countryId = null)
     {
         $postcode = (string) $postcode;
+        $storedPostcode = "UPPER(REPLACE(postcode, ' ', ''))";
 
         $query = TaxZonePostcode::whereHas(
             'taxZone',
@@ -62,11 +72,11 @@ class GetTaxZonePostcode
             fn (Builder $query) => $query->where('country_id', $countryId)->orWhereNull('country_id')
         ));
 
-        if ($zone = $query->clone()->wherePostcode($postcode)->first()) {
+        if ($zone = $query->clone()->whereRaw("{$storedPostcode} = ?", [$postcode])->first()) {
             return $zone;
         }
 
-        return $query->clone()->where('postcode', 'LIKE', "{$postcode[0]}%")->get();
+        return $query->clone()->whereRaw("{$storedPostcode} LIKE ?", ["{$postcode[0]}%"])->get();
     }
 
     /**
@@ -84,7 +94,7 @@ class GetTaxZonePostcode
             }
 
             return "([{$val}])";
-        }, str_split($wildcard));
+        }, str_split(str_replace(' ', '', $wildcard)));
 
         $regex = implode('', $wildcard);
 
