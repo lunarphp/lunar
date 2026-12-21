@@ -3,6 +3,7 @@
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Lunar\Base\Traits\Searchable;
 use Lunar\DataTypes\Price;
 use Lunar\FieldTypes\TranslatedText;
@@ -11,7 +12,6 @@ use Lunar\Models\Attribute;
 use Lunar\Models\ProductVariant;
 
 use function Filament\Support\generate_search_column_expression;
-use function Filament\Support\generate_search_term_expression;
 
 if (! function_exists('price')) {
     function price($value, $currency, $unitQty = 1)
@@ -95,7 +95,8 @@ if (! function_exists('get_search_builder')) {
             /** @var Connection $databaseConnection */
             $databaseConnection = $query->getConnection();
 
-            $search = generate_search_term_expression($search, true, $databaseConnection);
+            // The columns are lowercased below, so lowercase the search to match.
+            $search = Str::lower($search);
 
             $isForcedCaseInsensitive = true;
 
