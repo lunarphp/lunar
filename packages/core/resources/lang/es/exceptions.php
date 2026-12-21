@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'Se requiere una dirección de facturación.',
     'carts.billing_incomplete' => 'La dirección de facturación está incompleta.',
     'carts.order_exists' => 'Ya existe un pedido para este carrito.',
+    'carts.discount_usage_limit_reached' => 'El descuento ":name" ha alcanzado su límite de usos',
     'carts.shipping_option_missing' => 'Opción de envío faltante.',
     'carts.line_unavailable' => 'Una línea de este carrito ya no está disponible (:identifier).',
     'carts.line_not_purchasable' => ':identifier no se puede comprar en este canal ni por tu grupo de clientes.',

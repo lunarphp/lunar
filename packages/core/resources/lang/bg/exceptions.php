@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'Необходим е адрес за фактуриране',
     'carts.billing_incomplete' => 'Адресът за фактуриране е непълен',
     'carts.order_exists' => 'Поръчка за тази количка вече съществува',
+    'carts.discount_usage_limit_reached' => 'Отстъпката ":name" достигна лимита си за използване',
     'carts.shipping_option_missing' => 'Липсва опция за доставка',
     'carts.line_unavailable' => 'Артикул в тази количка вече не е наличен (:identifier)',
     'carts.line_not_purchasable' => ':identifier не може да бъде закупен в този канал или от вашата клиентска група',

@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'Számlázási cím megadása kötelező.',
     'carts.billing_incomplete' => 'A számlázási cím hiányos.',
     'carts.order_exists' => 'Ehhez a kosárhoz már létezik rendelés.',
+    'carts.discount_usage_limit_reached' => 'A(z) ":name" kedvezmény elérte a felhasználási korlátot',
     'carts.shipping_option_missing' => 'Hiányzik a szállítási opció.',
     'carts.line_unavailable' => 'A kosár egyik tétele már nem elérhető (:identifier).',
     'carts.line_not_purchasable' => 'A(z) :identifier nem vásárolható meg ezen a csatornán vagy az Ön vásárlói csoportja által.',

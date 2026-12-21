@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'Een factuuradres is vereist',
     'carts.billing_incomplete' => 'Het factuuradres is onvolledig',
     'carts.order_exists' => 'Er bestaat al een bestelling voor deze winkelwagen',
+    'carts.discount_usage_limit_reached' => 'De korting ":name" heeft het maximale aantal keer gebruik bereikt',
     'carts.shipping_option_missing' => 'Ontbrekende verzendoptie',
     'carts.line_unavailable' => 'Een regel in deze winkelwagen is niet meer beschikbaar (:identifier)',
     'carts.line_not_purchasable' => ':identifier kan niet worden gekocht in dit kanaal of door uw klantgroep',

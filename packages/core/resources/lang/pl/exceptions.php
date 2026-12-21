@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'Wymagany jest adres rozliczeniowy',
     'carts.billing_incomplete' => 'Adres rozliczeniowy jest niekompletny',
     'carts.order_exists' => 'Zamówienie dla tego koszyka już istnieje',
+    'carts.discount_usage_limit_reached' => 'Rabat ":name" osiągnął limit użyć',
     'carts.shipping_option_missing' => 'Brak opcji wysyłki',
     'carts.line_unavailable' => 'Pozycja w tym koszyku nie jest już dostępna (:identifier)',
     'carts.line_not_purchasable' => ':identifier nie może zostać kupiony w tym kanale ani przez Twoją grupę klientów',

@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'Fatura adresi gerekli',
     'carts.billing_incomplete' => 'Fatura adresi eksik',
     'carts.order_exists' => 'Bu sepet için zaten bir sipariş var',
+    'carts.discount_usage_limit_reached' => '":name" indirimi kullanım sınırına ulaştı',
     'carts.shipping_option_missing' => 'Kargo Seçeneği Eksik',
     'carts.line_unavailable' => 'Bu sepetteki bir ürün artık mevcut değil (:identifier)',
     'carts.line_not_purchasable' => ':identifier bu kanaldan veya müşteri grubunuz tarafından satın alınamaz',
