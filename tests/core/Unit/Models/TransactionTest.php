@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Lunar\Core\Exceptions\InvalidMoneyAmountException;
 use Lunar\Core\Models\Currency;
 use Lunar\Core\Models\Language;
 use Lunar\Core\Models\Order;
@@ -70,4 +71,15 @@ test('can store last four correctly', function () {
             ]
         );
     }
+});
+
+test('refuses an amount that is not a whole number of minor units', function () {
+    $order = Order::factory()->create([
+        'user_id' => null,
+    ]);
+
+    expect(fn () => Transaction::factory()->create([
+        'order_id' => $order->id,
+        'amount' => 12.99,
+    ]))->toThrow(InvalidMoneyAmountException::class);
 });

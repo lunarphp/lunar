@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
+use Lunar\Core\Casts\MoneyAmount;
 use Lunar\Core\Contracts\HasCurrency;
 use Lunar\Core\Database\Factories\PriceFactory;
 use Lunar\Core\DataObjects\PriceValue;
@@ -55,8 +56,8 @@ class Price extends Base implements HasCurrency
     protected $guarded = [];
 
     protected $casts = [
-        'price' => 'integer',
-        'list_price' => 'integer',
+        'price' => MoneyAmount::class,
+        'list_price' => MoneyAmount::class,
     ];
 
     /**

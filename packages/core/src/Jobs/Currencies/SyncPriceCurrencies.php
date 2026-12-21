@@ -46,8 +46,8 @@ class SyncPriceCurrencies implements ShouldQueue
                 $priceCounterpart = (new Price)->forceFill([
                     ...Arr::except($this->price->getAttributes(), ['id']),
                     'currency_id' => $currency->id,
-                    'price' => $this->price->price * $currency->exchange_rate,
-                    'list_price' => $this->price->list_price * $currency->exchange_rate,
+                    'price' => (int) round($this->price->price * $currency->exchange_rate),
+                    'list_price' => $this->price->list_price === null ? null : (int) round($this->price->list_price * $currency->exchange_rate),
                 ]);
 
                 $priceCounterpart->saveQuietly();
@@ -55,8 +55,8 @@ class SyncPriceCurrencies implements ShouldQueue
                 continue;
             }
 
-            $priceCounterpart->price = $this->price->price * $currency->exchange_rate;
-            $priceCounterpart->list_price = $this->price->list_price * $currency->exchange_rate;
+            $priceCounterpart->price = (int) round($this->price->price * $currency->exchange_rate);
+            $priceCounterpart->list_price = $this->price->list_price === null ? null : (int) round($this->price->list_price * $currency->exchange_rate);
             $priceCounterpart->saveQuietly();
         }
     }

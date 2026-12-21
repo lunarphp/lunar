@@ -23,7 +23,7 @@ class CartBuilder
      *                                                `decimal_places` here to exercise
      *                                                non-two-decimal scaling.
      */
-    public static function build(array $cartParams = [], array $currencyParams = [], float $unitPrice = 1.99): Cart
+    public static function build(array $cartParams = [], array $currencyParams = [], int $unitPrice = 1): Cart
     {
         // Reused when a cart already exists in the test — a second default
         // language or currency collides on the default flag.
