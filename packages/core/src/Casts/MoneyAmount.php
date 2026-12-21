@@ -35,12 +35,14 @@ class MoneyAmount implements CastsAttributes
             return $value;
         }
 
-        if (! is_numeric($value) || floor((float) $value) != (float) $value) {
+        // Float arithmetic can land a hair off the whole number it means:
+        // 19.99 * 100 is 1998.9999999999998. That is rounded, not refused.
+        if (! is_numeric($value) || abs((float) $value - round((float) $value)) >= 1e-6) {
             throw new InvalidMoneyAmountException(
                 "{$key} must be a whole number of the currency's smallest unit, got ".var_export($value, true)
             );
         }
 
-        return (int) $value;
+        return (int) round((float) $value);
     }
 }

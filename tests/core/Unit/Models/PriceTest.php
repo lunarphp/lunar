@@ -112,6 +112,25 @@ test('stores a whole number of minor units', function (mixed $value) {
     'whole decimal string' => ['1299.00'],
 ]);
 
+test('rounds a price that float arithmetic left a hair off a whole number', function () {
+    $variant = ProductVariant::factory()->create();
+
+    $currency = Currency::factory()->create([
+        'decimal_places' => 2,
+    ]);
+
+    // 19.99 * 100 is 1998.9999999999998 in PHP, meant as 1999 minor units.
+    $price = Price::factory()->create([
+        'currency_id' => $currency->id,
+        'priceable_id' => $variant->id,
+        'priceable_type' => $variant->getMorphClass(),
+        'price' => 19.99 * 100,
+        'min_quantity' => 1,
+    ]);
+
+    expect(Price::find($price->id)->price)->toBe(1999);
+});
+
 test('format and decimal helpers expose currency-aware values', function () {
     $variant = ProductVariant::factory()->create();
 

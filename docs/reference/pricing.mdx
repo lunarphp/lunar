@@ -35,7 +35,7 @@ Lunar\Core\Models\Price
 | `created_at` | `timestamp` | |
 | `updated_at` | `timestamp` | |
 
-`price` and `list_price` are cast with `Lunar\Core\Casts\MoneyAmount`, which reads them as plain integers and refuses a value that is not a whole number of minor units. Writing `'price' => 12.99` throws `Lunar\Core\Exceptions\InvalidMoneyAmountException`. Write `1299` for 12.99 in a two-decimal currency. `list_price` was named `compare_price` prior to v2.
+`price` and `list_price` are cast with `Lunar\Core\Casts\MoneyAmount`, which reads them as plain integers and refuses a value that is not a whole number of minor units. Writing `'price' => 12.99` throws `Lunar\Core\Exceptions\InvalidMoneyAmountException`. Write `1299` for 12.99 in a two-decimal currency. A value that float arithmetic leaves a tiny fraction off a whole number, such as `19.99 * 100`, is rounded to it. `list_price` was named `compare_price` prior to v2.
 
 ### Relationships
 
