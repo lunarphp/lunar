@@ -202,3 +202,20 @@ test('the remember cookie is excluded from cookie encryption', function () {
 
     expect($middleware->isDisabled(cartRememberCookieName()))->toBeTrue();
 });
+
+test('a remembered guest cart is only restored on its own channel', function () {
+    [$cart, $token] = issueRememberedGuestCart();
+
+    $otherChannel = Channel::factory()->create(['default' => false]);
+
+    $manager = cartRememberNextRequest($token);
+    $manager->setChannel($otherChannel);
+
+    expect($manager->current())->toBeNull()
+        ->and(queuedCartRememberCookie())->toBeNull();
+
+    // Back on the cart's own channel, the untouched cookie still restores it.
+    $manager = cartRememberNextRequest($token);
+
+    expect($manager->current()?->id)->toBe($cart->id);
+});
