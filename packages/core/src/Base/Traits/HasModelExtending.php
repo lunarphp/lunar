@@ -180,7 +180,9 @@ trait HasModelExtending
 
         $lunarClass = str_replace('Contracts\\', '', ModelManifest::guessContractClass(static::class));
 
-        if ($lunarClass == static::class) {
+        // A listener on the extended model halted the event, so the Lunar
+        // model's listeners must not run or override that.
+        if ($lunarClass == static::class || $result === false) {
             return $result;
         }
 
