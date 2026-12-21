@@ -6,6 +6,7 @@ use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use Lunar\Base\DataTransferObjects\CartDiscount;
 use Lunar\Base\DiscountManagerInterface;
+use Lunar\Base\DiscountTypeRegistry;
 use Lunar\Base\Validation\CouponValidator;
 use Lunar\DiscountTypes\AmountOff;
 use Lunar\DiscountTypes\BuyXGetY;
@@ -126,23 +127,29 @@ class DiscountManager implements DiscountManagerInterface
      */
     public function getDiscounts(?CartContract $cart = null): Collection
     {
-        if ($this->channels->isEmpty() && $defaultChannel = Channel::getDefault()) {
-            $this->channel($defaultChannel);
+        // Resolve the groups and channels for this call without storing them,
+        // so one cart's customer groups are not applied to the next cart.
+        $channels = $this->channels;
+
+        if ($channels->isEmpty() && $defaultChannel = Channel::getDefault()) {
+            $channels = collect([$defaultChannel]);
         }
 
-        if ($cart && $customerGroups = $cart->customer?->customerGroups) {
-            $this->customerGroup($customerGroups);
+        $customerGroups = $this->customerGroups;
+
+        if ($cart && $cartCustomerGroups = $cart->customer?->customerGroups) {
+            $customerGroups = $cartCustomerGroups;
         }
 
-        if ($this->customerGroups->isEmpty() && $defaultGroup = CustomerGroup::getDefault()) {
-            $this->customerGroup($defaultGroup);
+        if ($customerGroups->isEmpty() && $defaultGroup = CustomerGroup::getDefault()) {
+            $customerGroups = collect([$defaultGroup]);
         }
 
         /** @var Cart $cart */
         return Discount::active()
             ->usable($cart?->consumedDiscountIds() ?? [])
-            ->channel($this->channels)
-            ->customerGroup($this->customerGroups)
+            ->channel($channels)
+            ->customerGroup($customerGroups)
             ->with([
                 'discountables',
             ])
@@ -199,14 +206,16 @@ class DiscountManager implements DiscountManagerInterface
 
     public function addType($classname): self
     {
-        $this->types[] = $classname;
+        app(DiscountTypeRegistry::class)->add($classname);
 
         return $this;
     }
 
     public function getTypes(): Collection
     {
-        return collect($this->types)->map(function ($class) {
+        return collect($this->types)->merge(
+            app(DiscountTypeRegistry::class)->getTypes()
+        )->map(function ($class) {
             return app($class);
         });
     }
@@ -259,6 +268,8 @@ class DiscountManager implements DiscountManagerInterface
             $cart->id,
             $cart->coupon_code ?? '',
             $cart->customer_id ?? '',
+            $this->customerGroups->pluck('id')->sort()->implode(','),
+            $this->channels->pluck('id')->sort()->implode(','),
             $cart->lines->map(fn ($line) => $line->purchasable_type.':'.$line->purchasable_id)->sort()->implode(','),
         ]);
     }

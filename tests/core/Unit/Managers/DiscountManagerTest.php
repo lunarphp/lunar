@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Facade;
 use Lunar\Base\DataTransferObjects\CartDiscount;
 use Lunar\Base\DiscountManagerInterface;
 use Lunar\DiscountTypes\AmountOff;
@@ -11,6 +12,7 @@ use Lunar\Models\Cart;
 use Lunar\Models\CartLine;
 use Lunar\Models\Channel;
 use Lunar\Models\Currency;
+use Lunar\Models\Customer;
 use Lunar\Models\CustomerGroup;
 use Lunar\Models\Discount;
 use Lunar\Models\Price;
@@ -642,4 +644,104 @@ test('stop=false discount lets further discounts apply', function () {
     $cart->calculate();
 
     expect($cart->discounts)->toHaveCount(2);
+});
+
+/**
+ * A retail default group, and a discount of 3 enabled only for the trade group.
+ */
+function tradeOnlyDiscountFixture(): array
+{
+    $currency = Currency::factory()->create(['code' => 'GBP', 'default' => true]);
+    $channel = Channel::factory()->create(['default' => true]);
+    $retail = CustomerGroup::factory()->create(['default' => true]);
+    $trade = CustomerGroup::factory()->create(['default' => false]);
+
+    $variant = ProductVariant::factory()->create();
+
+    Price::factory()->create([
+        'price' => 1000,
+        'min_quantity' => 1,
+        'currency_id' => $currency->id,
+        'priceable_type' => $variant->getMorphClass(),
+        'priceable_id' => $variant->id,
+    ]);
+
+    $discount = Discount::factory()->create([
+        'type' => AmountOff::class,
+        'coupon' => null,
+        'starts_at' => now()->subDay(),
+        'data' => ['fixed_value' => true, 'fixed_values' => ['GBP' => 3]],
+    ]);
+
+    $discount->channels()->sync([
+        $channel->id => ['enabled' => true, 'starts_at' => now()->subDay()],
+    ]);
+
+    // Creating a discount attaches every group, so switch retail off.
+    $discount->customerGroups()->sync([
+        $trade->id => ['enabled' => true, 'starts_at' => now()->subDay()],
+        $retail->id => ['enabled' => false, 'visible' => false],
+    ]);
+
+    $tradeCustomer = Customer::factory()->create();
+    $tradeCustomer->customerGroups()->attach($trade);
+
+    $makeCart = function (?Customer $customer) use ($currency, $channel, $variant) {
+        $cart = Cart::factory()->create([
+            'currency_id' => $currency->id,
+            'channel_id' => $channel->id,
+            'customer_id' => $customer?->id,
+            'user_id' => null,
+            'coupon_code' => null,
+        ]);
+
+        $cart->lines()->create([
+            'purchasable_type' => $variant->getMorphClass(),
+            'purchasable_id' => $variant->id,
+            'quantity' => 1,
+        ]);
+
+        return $cart->refresh();
+    };
+
+    return [
+        'trade' => $trade,
+        'tradeCart' => $makeCart($tradeCustomer),
+        'guestCart' => $makeCart(null),
+    ];
+}
+
+test('a customer cart does not lend its customer groups to the next cart', function () {
+    $fixture = tradeOnlyDiscountFixture();
+
+    expect($fixture['tradeCart']->calculate()->discountTotal->value)->toBe(3);
+
+    expect($fixture['guestCart']->calculate()->discountTotal->value)->toBe(0)
+        ->and(Discounts::getCustomerGroups())->toHaveCount(0);
+});
+
+test('a new request or job keeps registered types but not customer groups', function () {
+    $fixture = tradeOnlyDiscountFixture();
+
+    Discounts::addType(TestDiscountType::class);
+    Discounts::customerGroup($fixture['trade']);
+
+    // What Octane does after each request and a queue worker before each job.
+    app()->forgetScopedInstances();
+    Facade::clearResolvedInstances();
+
+    expect(Discounts::getCustomerGroups())->toHaveCount(0)
+        ->and(Discounts::getTypes()->map(fn ($type) => get_class($type)))
+        ->toContain(TestDiscountType::class, AmountOff::class);
+});
+
+test('changing the customer group recalculates the discounts for the same cart', function () {
+    $fixture = tradeOnlyDiscountFixture();
+    $cart = $fixture['guestCart'];
+
+    expect($cart->recalculate()->discountTotal->value)->toBe(0);
+
+    Discounts::customerGroup($fixture['trade']);
+
+    expect($cart->recalculate()->discountTotal->value)->toBe(3);
 });
