@@ -10,8 +10,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Lunar\Filament\Forms\Components\Support\RecordSearch;
 
-use function Filament\Support\generate_search_term_expression;
-
 /**
  * Wire a Lunar `GlobalSearchDescriptor` into a Filament `Resource` in one
  * line. The consumer points `$globalSearch` at the descriptor and the trait
@@ -67,7 +65,7 @@ trait HasLunarGlobalSearch
         /** @var Connection $connection */
         $connection = $query->getConnection();
 
-        $search = generate_search_term_expression($search, static::isGlobalSearchForcedCaseInsensitive(), $connection);
+        $search = RecordSearch::searchTerm($search, static::isGlobalSearchForcedCaseInsensitive(), $connection);
 
         $attributes = RecordSearch::globallySearchableAttributes(
             static::getModel(),
