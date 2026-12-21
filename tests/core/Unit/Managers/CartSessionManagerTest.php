@@ -419,7 +419,8 @@ test('changing channel forgets session cart when channel differs', function () {
     $cartB = $manager->current();
 
     expect($cartB->id)->not->toBe($cartA->id)
-        ->and($cartB->channel_id)->toBe($channelB->id);
+        ->and($cartB->channel_id)->toBe($channelB->id)
+        ->and($cartA->refresh()->channel_id)->toBe($channelA->id);
 });
 
 test('session cart resolved on a fresh manager is ignored when it belongs to another channel', function () {

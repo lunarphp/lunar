@@ -104,3 +104,33 @@ test('login restores user cart matching current channel only', function () {
         ->and($currentCart->id)->not->toBe($cartB->id)
         ->and($currentCart->channel_id)->toBe($channelA->id);
 });
+
+test('login restores the latest unmerged user cart', function () {
+    Currency::factory()->create(['default' => true]);
+    $channel = Channel::factory()->create(['default' => true]);
+
+    $user = User::factory()->create();
+
+    $mergedCart = Cart::factory()->create([
+        'user_id' => $user->id,
+        'channel_id' => $channel->id,
+    ]);
+
+    $olderCart = Cart::factory()->create([
+        'user_id' => $user->id,
+        'channel_id' => $channel->id,
+    ]);
+
+    $latestCart = Cart::factory()->create([
+        'user_id' => $user->id,
+        'channel_id' => $channel->id,
+    ]);
+
+    $mergedCart->update(['merged_id' => $latestCart->id]);
+
+    Config::set('lunar.cart_session.auto_create', false);
+
+    event(new Login('web', $user, false));
+
+    expect(Session::get(config('lunar.cart_session.session_key')))->toBe($latestCart->id);
+});
