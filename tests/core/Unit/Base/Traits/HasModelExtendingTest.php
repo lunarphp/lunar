@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
@@ -9,6 +10,7 @@ use Lunar\Facades\ModelManifest;
 use Lunar\Models\Order;
 use Lunar\Models\Product;
 use Lunar\Models\ProductOption;
+use Lunar\Observers\OrderObserver;
 use Lunar\Tests\Core\Stubs\Models\Custom\CustomProduct;
 use Lunar\Tests\Core\Stubs\Models\Custom\DeepCustomProduct;
 use Lunar\Tests\Core\Stubs\Models\CustomOrder;
@@ -145,6 +147,30 @@ test('observers registered by a trait boot only run once for a replaced model', 
     // Both the Lunar model and its replacement boot their traits, and Scout registers its
     // observer from `bootSearchable()`. Model events are dispatched under both class names, so
     // the observer has to be registered for one of them only.
+    config(['scout.queue' => true]);
+
+    Queue::fake();
+
+    Lunar\Tests\Core\Stubs\Models\Order::factory()->create();
+
+    Queue::assertPushed(MakeSearchable::class, 1);
+});
+
+test('observers registered by a trait boot only run once when the model is replaced before it boots', function () {
+    ModelManifest::replace(
+        Lunar\Models\Contracts\Order::class,
+        Lunar\Tests\Core\Stubs\Models\Order::class
+    );
+
+    // Boot both classes again with the replacement already registered, as when an app replaces
+    // the model before LunarServiceProvider registers its observers. Scout's observer then
+    // boots the replacement from inside the Lunar model's boot.
+    Order::flushEventListeners();
+    Lunar\Tests\Core\Stubs\Models\Order::flushEventListeners();
+    Model::clearBootedModels();
+
+    Order::observe(OrderObserver::class);
+
     config(['scout.queue' => true]);
 
     Queue::fake();
