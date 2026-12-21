@@ -42,7 +42,12 @@ class CartSessionAuthListener
 
         if (! $currentCart) {
             // Does this user have a cart?
-            $userCart = Cart::whereUserId($event->user->getKey())->active()->first();
+            $userCart = Cart::whereUserId($event->user->getKey())
+                ->where('channel_id', CartSession::getChannel()->id)
+                ->unmerged()
+                ->active()
+                ->latest('id')
+                ->first();
 
             if ($userCart) {
                 CartSession::use($userCart);

@@ -18,7 +18,9 @@ class AssociateUser implements AssociatesUser
     public function execute(Cart $cart, LunarUser $user, string $policy = 'merge'): void
     {
         if ($policy === 'merge') {
-            $userCart = Cart::whereUserId($user->getKey())->active()->unMerged()->latest()->first();
+            $userCart = Cart::whereUserId($user->getKey())
+                ->where('channel_id', $cart->channel_id)
+                ->active()->unMerged()->latest()->first();
 
             if ($userCart) {
                 $this->mergeCart->execute($cart, $userCart);
@@ -26,7 +28,9 @@ class AssociateUser implements AssociatesUser
         }
 
         if ($policy === 'override') {
-            $userCart = Cart::whereUserId($user->getKey())->active()->unMerged()->latest()->first();
+            $userCart = Cart::whereUserId($user->getKey())
+                ->where('channel_id', $cart->channel_id)
+                ->active()->unMerged()->latest()->first();
 
             if ($userCart && $userCart->id !== $cart->id) {
                 $userCart->update([

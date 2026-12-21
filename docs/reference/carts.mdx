@@ -279,6 +279,8 @@ CartSession::setChannel($channel);
 CartSession::setCurrency($currency);
 ```
 
+The session only ever holds a cart on the current channel. When no channel is set, the current channel is the default region's channel, falling back to the default channel. Setting a different channel does not move the session's cart: the session drops it, and the next lookup finds the user's cart on the new channel or creates one. A guest who switches channel therefore starts a new cart. Their remember cookie still restores the old cart when they return to its channel, unless a new cart has replaced it.
+
 Setting the currency on an existing cart updates `currency_id` on the cart and refreshes it from the database. The update also marks the persisted totals stale, so the next `calculate()` runs the calculation and prices in the new currency.
 
 ### Associating a user
@@ -287,7 +289,7 @@ Setting the currency on an existing cart updates `currency_id` on the cart and r
 CartSession::associate($cart, $user, policy: 'merge');
 ```
 
-`$policy` is either `merge` (the default) or `override`. On `merge`, the user's existing active cart is merged into the given cart via `MergeCart`; matching lines (same purchasable and meta) have their quantities combined, others are copied across. On `override`, the user's existing cart is marked as merged into itself and abandoned in favor of the given cart. This mirrors `lunar.cart.auth_policy`, applied automatically by `CartSessionAuthListener` when a user logs in.
+`$policy` is either `merge` (the default) or `override`. Both only consider the user's existing active cart on the same channel as the given cart. On `merge`, that cart is merged into the given cart via `MergeCart`; matching lines (same purchasable and meta) have their quantities combined, others are copied across. On `override`, the user's existing cart is marked as merged into itself and abandoned in favor of the given cart. This mirrors `lunar.cart.auth_policy`, applied automatically by `CartSessionAuthListener` when a user logs in.
 
 ### Forgetting the session cart
 

@@ -16,6 +16,7 @@ use Lunar\Core\Models\Cart;
 use Lunar\Core\Models\Channel;
 use Lunar\Core\Models\Currency;
 use Lunar\Core\Models\Order;
+use Lunar\Core\Models\Region;
 
 class CartSessionManager implements CartSession
 {
@@ -164,7 +165,12 @@ class CartSessionManager implements CartSession
         }
 
         if (! $cartId && $user = $this->authManager->user()) {
-            $cartId = $user->carts()->unmerged()->active()->latest('id')->value('id');
+            $cartId = $user->carts()
+                ->where('channel_id', $this->getChannel()->id)
+                ->unmerged()
+                ->active()
+                ->latest('id')
+                ->value('id');
         }
 
         if (! $cartId) {
@@ -176,6 +182,13 @@ class CartSessionManager implements CartSession
         )->find($cartId);
 
         if (! $cart) {
+            return $create ? $this->createNewCart($calculate) : null;
+        }
+
+        if ($cart->channel_id != $this->getChannel()->id) {
+            $this->sessionManager->forget($this->getSessionKey());
+            $this->cart = null;
+
             return $create ? $this->createNewCart($calculate) : null;
         }
 
@@ -372,10 +385,9 @@ class CartSessionManager implements CartSession
         /** @var Channel $channel */
         $this->channel = $channel;
 
-        if ($this->current() && $this->current()->channel_id != $channel->id) {
-            $this->cart->update([
-                'channel_id' => $channel->id,
-            ]);
+        if ($this->cart && $this->cart->channel_id != $channel->id) {
+            $this->sessionManager->forget($this->getSessionKey());
+            $this->cart = null;
         }
     }
 
@@ -413,7 +425,11 @@ class CartSessionManager implements CartSession
      */
     public function getChannel(): Channel
     {
-        return $this->channel?->exists ? $this->channel : Channel::getDefault();
+        // Match the channel createNewCart() resolves, so carts it creates are
+        // recognised as belonging to the current channel.
+        return $this->channel?->exists
+            ? $this->channel
+            : Region::getDefault()?->channel ?? Channel::getDefault();
     }
 
     /**
