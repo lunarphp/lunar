@@ -205,7 +205,7 @@ class StripeManager
                     'payment_intent' => $paymentIntentId,
                 ])['data'] ?? null
             );
-        } catch (\Exception $e) {
+        } catch (InvalidRequestException $e) {
             //
         }
 

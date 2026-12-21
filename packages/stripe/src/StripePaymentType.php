@@ -63,7 +63,7 @@ class StripePaymentType extends AbstractPayment
 
         $paymentIntentModel = StripePaymentIntent::where('intent_id', $paymentIntentId)->first();
 
-        if ($paymentIntentModel && ! $paymentIntentModel->isActive()) {
+        if ($paymentIntentModel && ! $paymentIntentModel->isActive() && $paymentIntentModel->processed_at) {
             $failure = new PaymentAuthorize(
                 success: false,
                 message: 'Payment intent already processed',

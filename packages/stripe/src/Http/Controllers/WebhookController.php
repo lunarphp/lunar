@@ -39,10 +39,11 @@ final class WebhookController extends Controller
 
         $params = app(ProcessesEventParameters::class)->handle($event);
 
-        // Is this payment intent already being processed?
+        // Has this payment intent already been fully processed? An attempt that
+        // threw part-way leaves processed_at unset so the webhook can finish it.
         $paymentIntentModel = StripePaymentIntent::where('intent_id', $params->paymentIntentId)->first();
 
-        if (! $paymentIntentModel?->processing_at) {
+        if (! $paymentIntentModel?->processed_at) {
             $paymentIntentModel?->update([
                 'event_id' => $event->id,
             ]);
