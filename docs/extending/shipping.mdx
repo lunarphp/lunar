@@ -53,7 +53,8 @@ class CustomShippingModifier extends ShippingModifier
             )
         );
 
-        // Or add multiple options, it's your responsibility to ensure the identifiers are unique
+        // Or add multiple options, it's your responsibility to ensure the identifiers are unique.
+        // addOption() replaces an option whose identifier is already on the manifest.
         ShippingManifest::addOptions(collect([
             new ShippingOption(
                 name: 'Basic Delivery',
@@ -87,3 +88,5 @@ public function boot(\Lunar\Base\ShippingModifiers $shippingModifiers)
     );
 }
 ```
+
+Each call to `ShippingManifest::getOptions()` starts by removing the options the modifiers added on the previous call, so the result reflects only the cart being resolved. An option a modifier stops offering, such as free shipping once the basket drops below a threshold, is no longer returned, and an option offered for one cart is never returned for another cart resolved later in the same request, queue job or command. Options added to the manifest outside a modifier are kept.
