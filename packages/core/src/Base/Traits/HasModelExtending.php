@@ -2,6 +2,7 @@
 
 namespace Lunar\Base\Traits;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -168,6 +169,52 @@ trait HasModelExtending
         foreach (Arr::wrap($classes) as $class) {
             $instance->registerObserver($class);
         }
+    }
+
+    /**
+     * Model classes currently booting, so registerModelEvent can tell the
+     * listeners their boot methods, booted() and whenBooted callbacks add.
+     */
+    protected static array $registeringBootListeners = [];
+
+    /**
+     * Laravel clears its own booting flag before booted() and the whenBooted
+     * callbacks run, so track the whole boot here.
+     */
+    protected function bootIfNotBooted()
+    {
+        if (isset(static::$booted[static::class])) {
+            return;
+        }
+
+        static::$registeringBootListeners[static::class] = true;
+
+        try {
+            parent::bootIfNotBooted();
+        } finally {
+            unset(static::$registeringBootListeners[static::class]);
+        }
+    }
+
+    /**
+     * A subclass inherits every listener its parent adds while booting and
+     * registers its own copy when it boots. fireModelEvent re-dispatches a
+     * subclass's events under the Lunar model's name, so the parent's copy
+     * skips them; otherwise listeners such as the nested set's would run twice.
+     */
+    protected static function registerModelEvent($event, $callback)
+    {
+        $class = static::class;
+
+        if (isset(static::$registeringBootListeners[$class]) && $callback instanceof Closure) {
+            $listener = $callback;
+
+            $callback = fn ($model, ...$rest) => get_class($model) === $class
+                ? $listener($model, ...$rest)
+                : null;
+        }
+
+        parent::registerModelEvent($event, $callback);
     }
 
     /**
