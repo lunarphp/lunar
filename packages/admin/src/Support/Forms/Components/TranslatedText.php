@@ -45,6 +45,11 @@ class TranslatedText extends TextInput
     {
         parent::setUp();
 
+        // The state is an array keyed by language code, so the scalar rules TextInput adds
+        // (textual state, numeric, integer) cannot apply to it. Each language's input gets them instead.
+        $this->rules = [];
+        $this->rule('array');
+
         $this->languages = Language::orderBy('default', 'desc')->get();
 
         $this->default(static function (TranslatedText $component): array {
