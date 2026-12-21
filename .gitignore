@@ -16,3 +16,4 @@ phpstan.neon
 .phpunit.cache
 Thumbs.db
 yarn.lock
+.amp/portals/*
