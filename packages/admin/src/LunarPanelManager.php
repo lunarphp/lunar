@@ -30,6 +30,7 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Leandrocfe\FilamentApexCharts\FilamentApexChartsPlugin;
@@ -66,7 +67,6 @@ use Lunar\Admin\Filament\Widgets\Dashboard\Orders\OrderStatsOverview;
 use Lunar\Admin\Filament\Widgets\Dashboard\Orders\OrderTotalsChart;
 use Lunar\Admin\Filament\Widgets\Dashboard\Orders\PopularProductsTable;
 use Lunar\Admin\Http\Controllers\DownloadPdfController;
-use Lunar\Admin\Support\Facades\LunarAccessControl;
 
 class LunarPanelManager
 {
@@ -77,6 +77,8 @@ class LunarPanelManager
     protected ?Closure $closure = null;
 
     protected array $extensions = [];
+
+    protected array $adminRoles = [];
 
     protected string $panelId = 'lunar';
 
@@ -380,9 +382,17 @@ class LunarPanelManager
 
     public function useRoleAsAdmin(string|array $roleHandle): self
     {
-        LunarAccessControl::useRoleAsAdmin($roleHandle);
+        $this->adminRoles = array_values(array_unique([
+            ...$this->adminRoles,
+            ...Arr::wrap($roleHandle),
+        ]));
 
         return $this;
+    }
+
+    public function getAdminRoles(): array
+    {
+        return $this->adminRoles;
     }
 
     public function callHook(string $class, ?object $caller, string $hookName, ...$args): mixed

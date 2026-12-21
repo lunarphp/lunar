@@ -2,7 +2,6 @@
 
 namespace Lunar\Admin\Auth;
 
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Lunar\Admin\Support\DataTransferObjects\Permission;
 use Lunar\Admin\Support\DataTransferObjects\Role;
@@ -21,11 +20,6 @@ class Manifest
      * A collection of roles loaded into the manifest.
      */
     protected ?Collection $roles = null;
-
-    /**
-     * A collection of admins loaded into the manifest.
-     */
-    protected ?Collection $admins = null;
 
     /**
      * Returns all roles loaded in the manifest.
@@ -151,36 +145,20 @@ class Manifest
     }
 
     /**
-     * Adds admin roles to the manifest if it doesn't already exist.
+     * Adds admin roles. They live on the panel manager, which outlives this
+     * request-scoped manifest in Octane and queue workers.
      */
     public function useRoleAsAdmin(string|array $roleHandle): void
     {
-        if (is_null($this->admins)) {
-            $this->admins = collect();
-        }
-
-        $admins = Arr::wrap($roleHandle);
-        foreach ($admins as $admin) {
-            // Do we already have a admin with this handle?
-            $existing = $this->admins->contains($admin);
-
-            if (! $existing) {
-                $this->admins->push($admin);
-            }
-        }
+        LunarPanel::useRoleAsAdmin($roleHandle);
     }
 
     /**
-     * Returns all admin roles loaded in the manifest.
+     * Returns all admin roles, defaulting to `admin` when none are registered.
      */
     public function getAdmin(): Collection
     {
-        if (is_null($this->admins)) {
-            // if no admin registered, default `admin`
-            return collect('admin');
-        }
-
-        return $this->admins;
+        return collect(LunarPanel::getAdminRoles() ?: 'admin');
     }
 
     /**

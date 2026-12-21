@@ -53,6 +53,10 @@ LunarPanel::extensions([
 ]);
 ```
 
+<Info>
+Lunar creates each extension once, when it is registered, and reuses it for every request and queued job the process handles, including under Octane and queue workers. Keep request-specific data out of extension properties.
+</Info>
+
 ## Extendable Resources
 
 All Lunar panel resources are extendable, allowing custom functionality to be added or existing behavior to be changed.
