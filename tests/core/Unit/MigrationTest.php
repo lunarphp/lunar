@@ -1,8 +1,11 @@
 <?php
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
+use Lunar\Models\Cart;
+use Lunar\Models\Discount;
 use Lunar\Models\Product;
 use Lunar\Models\ProductOption;
 use Lunar\Tests\Core\TestCase;
@@ -107,4 +110,65 @@ test('product_product_option unique migration removes duplicates', function () {
         ->whereIn('id', [$productA->product_type_id, $productB->product_type_id])->delete();
     DB::table(config('lunar.database.table_prefix').'brands')
         ->whereIn('id', [$productA->brand_id, $productB->brand_id])->delete();
+});
+
+test('cart_line_discount migration points cart_line_id at cart_lines and removes orphans', function () {
+    $prefix = config('lunar.database.table_prefix');
+    $table = $prefix.'cart_line_discount';
+    // down() is a no-op, so forgetting the migration is the same as rolling it back.
+    $forget = fn () => DB::table('migrations')
+        ->where('migration', '2026_12_21_100000_fix_cart_line_id_foreign_on_cart_line_discount_table')
+        ->delete();
+    $cartLineKey = fn () => collect(Schema::getForeignKeys($table))
+        ->first(fn ($foreignKey) => $foreignKey['columns'] === ['cart_line_id']);
+
+    artisan('migrate');
+
+    // Restore the key every 1.x install has had since 2022.
+    $forget();
+    Schema::table($table, function (Blueprint $blueprint) use ($prefix) {
+        $blueprint->dropForeign(['cart_line_id']);
+        $blueprint->foreign('cart_line_id')->references('id')->on($prefix.'carts')->cascadeOnDelete();
+    });
+
+    artisan('migrate');
+
+    expect($cartLineKey())
+        ->foreign_table->toBe($prefix.'cart_lines')
+        ->on_delete->toBe('cascade');
+
+    // A failed key swap on MySQL leaves no key, and orphans from the old key
+    // may still be in the table.
+    $forget();
+    Schema::table($table, function (Blueprint $blueprint) {
+        $blueprint->dropForeign(['cart_line_id']);
+    });
+
+    $discount = Discount::factory()->create();
+    $cart = Cart::factory()->create();
+    [$keptId, $deletedId] = collect([1, 2])->map(fn () => DB::table($prefix.'cart_lines')->insertGetId([
+        'cart_id' => $cart->id,
+        'purchasable_type' => 'product_variant',
+        'purchasable_id' => 1,
+        'quantity' => 1,
+    ]))->all();
+    DB::table($prefix.'cart_lines')->where('id', $deletedId)->delete();
+
+    DB::table($table)->insert([
+        ['cart_line_id' => $keptId, 'discount_id' => $discount->id],
+        ['cart_line_id' => $deletedId, 'discount_id' => $discount->id],
+    ]);
+
+    artisan('migrate');
+
+    expect($cartLineKey())->foreign_table->toBe($prefix.'cart_lines')
+        ->and(DB::table($table)->pluck('cart_line_id')->all())->toBe([$keptId]);
+
+    // Rows created here are committed, so clean them up for later tests.
+    DB::table($table)->delete();
+    DB::table($prefix.'cart_lines')->where('id', $keptId)->delete();
+    DB::table($prefix.'carts')->where('id', $cart->id)->delete();
+    DB::table($prefix.'currencies')->where('id', $cart->currency_id)->delete();
+    DB::table($prefix.'channels')->where('id', $cart->channel_id)->delete();
+    DB::table($prefix.'discounts')->where('id', $discount->id)->delete();
 });
