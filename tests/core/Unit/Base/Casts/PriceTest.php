@@ -33,6 +33,11 @@ test('can not set a price to a fraction of a minor unit', function (string $key)
         ->toThrow(InvalidDataTypeValueException::class);
 })->with(['price', 'compare_price']);
 
+test('can not set a price to a formatted string', function () {
+    expect(fn () => priceFor(['price' => '1,250.95']))
+        ->toThrow(InvalidDataTypeValueException::class);
+});
+
 test('can say what the price was probably meant to be', function () {
     try {
         priceFor(['price' => 12.99]);

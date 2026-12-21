@@ -60,14 +60,18 @@ class Price implements CastsAttributes
         // minor units - 12.99 is stored as 13. It cannot be converted here
         // either: the cast has no way to tell whether a bare 12 means twelve
         // minor units or twelve of the major unit, and guessing would multiply
-        // every correctly written price by the currency factor.
-        if (! is_null($value) && is_numeric($value) && (float) $value != (int) $value) {
+        // every correctly written price by the currency factor. A formatted
+        // string such as "1,250.95" is refused for the same reason.
+        $fractional = is_numeric($value) && (float) $value != (int) $value;
+        $unformatted = is_string($value) && ! is_numeric($value);
+
+        if ($fractional || $unformatted) {
             throw new InvalidDataTypeValueException(
                 trim(sprintf(
                     'Prices are stored as a whole number of minor units, so [%s] cannot be %s. %s',
                     $key,
                     $value,
-                    $this->suggestion($model, $value),
+                    $fractional ? $this->suggestion($model, $value) : '',
                 ))
             );
         }
