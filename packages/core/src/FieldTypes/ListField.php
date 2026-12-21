@@ -56,7 +56,7 @@ class ListField implements Arrayable, FieldType, JsonSerializable
             throw new FieldTypeException(self::class.' value must be an array.');
         }
 
-        $this->value = json_encode($value);
+        $this->value = json_encode($value, JSON_THROW_ON_ERROR);
     }
 
     /**
