@@ -62,6 +62,13 @@ class Price implements CastsAttributes
         // minor units or twelve of the major unit, and guessing would multiply
         // every correctly written price by the currency factor. A formatted
         // string such as "1,250.95" is refused for the same reason.
+        //
+        // Float arithmetic can land a hair off the whole number it means:
+        // 19.99 * 100 is 1998.9999999999998. That is rounded, not refused.
+        if (is_numeric($value) && ! is_int($value) && abs((float) $value - round((float) $value)) < 1e-6) {
+            $value = (int) round((float) $value);
+        }
+
         $fractional = is_numeric($value) && (float) $value != (int) $value;
         $unformatted = is_string($value) && ! is_numeric($value);
 

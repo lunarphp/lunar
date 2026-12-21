@@ -127,7 +127,7 @@ $priceDataType = $priceModel->price;
 ```
 
 <Warning>
-Prices must be whole numbers of the smallest currency unit. A fractional value such as `12.99` throws `Lunar\Exceptions\InvalidDataTypeValueException` instead of being saved. Write `1299` for 12.99 in a two-decimal currency.
+Prices must be whole numbers of the smallest currency unit. A fractional value such as `12.99` throws `Lunar\Exceptions\InvalidDataTypeValueException` instead of being saved. Write `1299` for 12.99 in a two-decimal currency. A value that float arithmetic leaves a tiny fraction off a whole number, such as `19.99 * 100`, is rounded to it.
 </Warning>
 
 #### Raw value

@@ -62,6 +62,16 @@ test('can set a price to a whole number of minor units', function (int|float|str
     'a numeric string' => '1299',
 ]);
 
+test('can set a price that float arithmetic left a hair off a whole number', function () {
+    // 19.99 * 100 is 1998.9999999999998 in PHP. It is meant as 1999 minor
+    // units, so it is rounded rather than refused.
+    $price = priceFor(['price' => 19.99 * 100]);
+    $price->save();
+
+    expect(DB::table('lunar_prices')->where('id', $price->id)->value('price'))
+        ->toEqual(1999);
+});
+
 test('can leave a null compare price alone', function () {
     $price = priceFor(['price' => 1299, 'compare_price' => null]);
     $price->save();
