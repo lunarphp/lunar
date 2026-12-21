@@ -44,7 +44,7 @@
     },
     "require-dev": {
         "larastan/larastan": "^3.0",
-        "laravel/pint": "1.29.0",
+        "laravel/pint": "1.30.7",
         "mockery/mockery": "^1.6.9",
         "orchestra/testbench": "^10.0|^11.0",
         "pestphp/pest": "^3.0|^4.0",
