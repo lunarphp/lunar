@@ -18,14 +18,18 @@ class AssociateUser extends AbstractAction
     {
         /** @var Cart $userCart */
         if ($policy == 'merge') {
-            $userCart = Cart::whereUserId($user->getKey())->active()->unMerged()->latest()->first();
+            $userCart = Cart::whereUserId($user->getKey())
+                ->where('channel_id', $cart->channel_id)
+                ->active()->unMerged()->latest()->first();
             if ($userCart) {
                 app(MergeCart::class)->execute($cart, $userCart);
             }
         }
 
         if ($policy == 'override') {
-            $userCart = Cart::whereUserId($user->getKey())->active()->unMerged()->latest()->first();
+            $userCart = Cart::whereUserId($user->getKey())
+                ->where('channel_id', $cart->channel_id)
+                ->active()->unMerged()->latest()->first();
             if ($userCart && $userCart->id != $cart->id) {
                 $userCart->update([
                     'merged_id' => $userCart->id,

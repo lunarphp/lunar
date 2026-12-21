@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'É necessário um endereço de cobrança',
     'carts.billing_incomplete' => 'O endereço de cobrança está incompleto',
     'carts.order_exists' => 'Já existe um pedido para este carrinho',
+    'carts.discount_usage_limit_reached' => 'O desconto ":name" atingiu seu limite de uso',
     'carts.shipping_option_missing' => 'Opção de envio ausente',
     'carts.line_unavailable' => 'Um item deste carrinho não está mais disponível (:identifier)',
     'carts.line_not_purchasable' => ':identifier não pode ser comprado neste canal ou pelo seu grupo de clientes',

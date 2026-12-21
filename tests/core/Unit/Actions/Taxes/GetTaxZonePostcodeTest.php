@@ -94,3 +94,21 @@ test('can match using wildcards', function () {
         }
     }
 });
+
+test('ignores spaces and letter case in postcodes and zone patterns', function () {
+    // The panel saves postcodes without spaces; zones created in code may keep them.
+    $panel = TaxZonePostcode::factory()->create(['postcode' => 'S12AB']);
+    $code = TaxZonePostcode::factory()->create(['postcode' => 'SW1A 0AA']);
+    $wildcard = TaxZonePostcode::factory()->create(['postcode' => 'M1 1*']);
+
+    $zoneFor = fn (string $postcode) => app(GetTaxZonePostcode::class)->execute($postcode)?->id;
+
+    expect($zoneFor('S1 2AB'))->toEqual($panel->id)
+        ->and($zoneFor('s1 2ab'))->toEqual($panel->id)
+        ->and($zoneFor('SW1A0AA'))->toEqual($code->id)
+        ->and($zoneFor('sw1a 0aa'))->toEqual($code->id)
+        ->and($zoneFor('M11AE'))->toEqual($wildcard->id)
+        ->and($zoneFor('m1 1ae'))->toEqual($wildcard->id)
+        ->and($zoneFor('S1 3AB'))->toBeNull()
+        ->and($zoneFor('   '))->toBeNull();
+});

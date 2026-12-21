@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'عنوان الفوترة مطلوب.',
     'carts.billing_incomplete' => 'عنوان الفوترة غير مكتمل.',
     'carts.order_exists' => 'يوجد طلب مرتبط بهذه السلة بالفعل.',
+    'carts.discount_usage_limit_reached' => 'وصل الخصم ":name" إلى الحد الأقصى لعدد مرات الاستخدام',
     'carts.shipping_option_missing' => 'خيار الشحن مفقود.',
     'carts.line_unavailable' => 'أحد عناصر هذه السلة لم يعد متاحاً (:identifier).',
     'carts.line_not_purchasable' => 'العنصر :identifier لا يمكن شراؤه في هذه القناة أو من قبل مجموعة العملاء الخاصة بك.',

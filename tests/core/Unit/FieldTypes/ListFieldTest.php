@@ -40,3 +40,12 @@ test('toArray returns associative array for keyed values', function () {
         'baz' => 'qux',
     ]);
 });
+
+test('rejects a value that cannot be encoded and keeps the previous one', function () {
+    $field = new ListField(['Cotton']);
+
+    // One byte from a feed that is not UTF-8: 'ä' as Latin-1 encodes it.
+    expect(fn () => $field->setValue(['Cotton', "Sh\xE4mpoo"]))->toThrow(JsonException::class);
+
+    expect($field->getValue())->toBe(['Cotton']);
+});

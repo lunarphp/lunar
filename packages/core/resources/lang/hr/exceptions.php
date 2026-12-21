@@ -10,6 +10,7 @@ return [
     'carts.billing_missing' => 'Adresa za naplatu je obavezna',
     'carts.billing_incomplete' => 'Adresa za naplatu je nepotpuna',
     'carts.order_exists' => 'Narudžba za ovu košaricu već postoji',
+    'carts.discount_usage_limit_reached' => 'Popust ":name" dosegao je ograničenje korištenja',
     'carts.shipping_option_missing' => 'Nedostaje opcija dostave',
     'carts.line_unavailable' => 'Stavka u ovoj košarici više nije dostupna (:identifier)',
     'carts.line_not_purchasable' => ':identifier se ne može kupiti u ovom kanalu ili od strane vaše grupe kupaca',

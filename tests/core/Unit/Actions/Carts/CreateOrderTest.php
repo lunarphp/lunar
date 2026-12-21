@@ -5,6 +5,7 @@ use Lunar\Actions\Carts\CreateOrder;
 use Lunar\DataTypes\Price as PriceDataType;
 use Lunar\DataTypes\ShippingOption;
 use Lunar\DiscountTypes\AmountOff;
+use Lunar\Exceptions\Carts\DiscountUsageLimitReachedException;
 use Lunar\Exceptions\DisallowMultipleCartOrdersException;
 use Lunar\Facades\Discounts;
 use Lunar\Facades\ModelManifest;
@@ -25,6 +26,7 @@ use Lunar\Models\ProductVariant;
 use Lunar\Models\TaxClass;
 use Lunar\Models\TaxRateAmount;
 use Lunar\Tests\Core\Stubs\Models\CustomOrder;
+use Lunar\Tests\Core\Stubs\User;
 use Lunar\Tests\Core\TestCase;
 
 uses(TestCase::class);
@@ -532,6 +534,91 @@ test('can not reuse a discount another cart has exhausted', function () {
     expect($orderB->discount_total->value)->toEqual(0);
     expect($discount->refresh()->uses)->toEqual(1);
 });
+
+test('can not create an order when another checkout spent the last use after the cart was priced', function (string $limit) {
+    setAuthUserConfig();
+
+    TaxClass::factory()->create([
+        'default' => true,
+    ]);
+
+    $customerGroup = CustomerGroup::factory()->create([
+        'default' => true,
+    ]);
+
+    $channel = Channel::factory()->create([
+        'default' => true,
+    ]);
+
+    $currency = Currency::factory()->create([
+        'decimal_places' => 2,
+    ]);
+
+    $purchasable = ProductVariant::factory()->create();
+
+    Price::factory()->create([
+        'price' => 1000,
+        'currency_id' => $currency->id,
+        'priceable_type' => $purchasable->getMorphClass(),
+        'priceable_id' => $purchasable->id,
+    ]);
+
+    $user = User::factory()->create();
+
+    $discount = Discount::factory()->create([
+        'type' => AmountOff::class,
+        'name' => 'Ten off',
+        'coupon' => 'SAVE10',
+        'uses' => 0,
+        $limit => 1,
+        'data' => [
+            'fixed_value' => true,
+            'fixed_values' => [
+                $currency->code => 500,
+            ],
+        ],
+    ]);
+
+    $discount->customerGroups()->sync([
+        $customerGroup->id => ['enabled' => true, 'starts_at' => now()->subHour()],
+    ]);
+
+    $discount->channels()->sync([
+        $channel->id => ['enabled' => true, 'starts_at' => now()->subHour()],
+    ]);
+
+    $cart = Cart::factory()->create([
+        'currency_id' => $currency->id,
+        'channel_id' => $channel->id,
+        'coupon_code' => 'SAVE10',
+        'user_id' => $user->id,
+    ]);
+
+    $cart->lines()->create([
+        'purchasable_type' => $purchasable->getMorphClass(),
+        'purchasable_id' => $purchasable->id,
+        'quantity' => 2,
+    ]);
+
+    // Priced while the last use is still free.
+    $cart->calculate();
+
+    expect($cart->discountTotal->value)->toEqual(500);
+
+    // A concurrent checkout by the same shopper commits that use first.
+    Discount::query()->whereKey($discount->id)->update(['uses' => 1]);
+    $discount->users()->attach($user->id);
+
+    expect(fn () => (new CreateOrder)->execute($cart))
+        ->toThrow(DiscountUsageLimitReachedException::class);
+
+    expect(Order::count())->toEqual(0);
+    expect($discount->refresh()->uses)->toEqual(1);
+    expect($discount->users()->count())->toEqual(1);
+})->with([
+    'max_uses' => 'max_uses',
+    'max_uses_per_user' => 'max_uses_per_user',
+]);
 
 test('can still enforce other conditions on a discount the cart consumed', function () {
     TaxClass::factory()->create([

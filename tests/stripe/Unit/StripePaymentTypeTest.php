@@ -1,17 +1,25 @@
 <?php
 
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
 use Lunar\Base\DataTransferObjects\PaymentAuthorize;
 use Lunar\Models\Currency;
+use Lunar\Models\Order;
 use Lunar\Models\Transaction;
+use Lunar\Stripe\Concerns\ConstructsWebhookEvent;
 use Lunar\Stripe\Events\OrphanedPaymentIntentDetected;
 use Lunar\Stripe\Facades\Stripe;
+use Lunar\Stripe\Jobs\ProcessStripeWebhook;
 use Lunar\Stripe\Managers\StripeManager;
+use Lunar\Stripe\MockClient;
 use Lunar\Stripe\Models\StripePaymentIntent;
 use Lunar\Stripe\StripePaymentType;
 use Lunar\Tests\Stripe\Unit\TestCase;
 use Lunar\Tests\Stripe\Utils\CartBuilder;
 use Lunar\Tests\Stripe\Utils\StripeFake;
+use Stripe\ApiRequestor;
+use Stripe\Exception\ApiConnectionException;
+use Stripe\HttpClient\ClientInterface;
 
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -510,4 +518,89 @@ it('converts capture and refund amounts to stripe scale and stores refunds in lu
     $refund = $order->transactions()->where('type', 'refund')->first();
 
     expect($refund->amount->value)->toBe(500);
+});
+
+/**
+ * Wrap the fake so the first charges list for an intent fails the way
+ * stripe-php reports a dropped connection.
+ */
+function failFirstStripeChargesList(MockClient $mock): void
+{
+    ApiRequestor::setHttpClient(new class($mock) implements ClientInterface
+    {
+        private bool $failed = false;
+
+        public function __construct(private MockClient $inner) {}
+
+        public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1')
+        {
+            if (! $this->failed && $method === 'get' && str_ends_with(parse_url($absUrl, PHP_URL_PATH), '/v1/charges')) {
+                $this->failed = true;
+
+                throw new ApiConnectionException('Could not connect to Stripe (Operation timed out).');
+            }
+
+            return $this->inner->request($method, $absUrl, $headers, $params, $hasFile, $apiMode);
+        }
+    });
+}
+
+it('lets a retry place the order when listing the intent charges fails', function () {
+    $cart = CartBuilder::build();
+
+    failFirstStripeChargesList(StripeFake::forCart($cart));
+
+    expect(fn () => (new StripePaymentType)->cart($cart)->withData([
+        'payment_intent' => 'PI_CAPTURE',
+    ])->authorize())->toThrow(ApiConnectionException::class);
+
+    expect($cart->refresh()->draftOrder->placed_at)->toBeNull()
+        ->and(StripePaymentIntent::where('intent_id', 'PI_CAPTURE')->first()->processed_at)->toBeNull();
+
+    $response = (new StripePaymentType)->cart($cart->refresh())->withData([
+        'payment_intent' => 'PI_CAPTURE',
+    ])->authorize();
+
+    expect($response->success)->toBeTrue()
+        ->and($cart->refresh()->completedOrder->placed_at)->not()->toBeNull()
+        ->and($cart->completedOrder->transactions()->count())->toBe(1)
+        ->and(StripePaymentIntent::where('intent_id', 'PI_CAPTURE')->first()->processed_at)->not()->toBeNull();
+});
+
+it('lets the webhook place the order when listing the intent charges fails', function () {
+    $cart = CartBuilder::build();
+
+    failFirstStripeChargesList(StripeFake::forCart($cart));
+
+    try {
+        (new StripePaymentType)->cart($cart)->withData(['payment_intent' => 'PI_CAPTURE'])->authorize();
+    } catch (ApiConnectionException) {
+        //
+    }
+
+    Bus::fake();
+
+    app()->instance(ConstructsWebhookEvent::class, new class implements ConstructsWebhookEvent
+    {
+        public function constructEvent(string $jsonPayload, string $signature, string $secret)
+        {
+            return \Stripe\Event::constructFrom([
+                'id' => 'evt_retry',
+                'type' => 'payment_intent.succeeded',
+                'data' => ['object' => ['id' => 'PI_CAPTURE', 'object' => 'payment_intent', 'metadata' => ['order_id' => null]]],
+            ]);
+        }
+    });
+
+    $this->withHeaders(['Stripe-Signature' => 'signature'])
+        ->postJson(route('lunar.stripe.webhook'))
+        ->assertOk();
+
+    Bus::assertDispatched(ProcessStripeWebhook::class);
+
+    (new ProcessStripeWebhook('PI_CAPTURE', null))->handle();
+
+    expect($cart->refresh()->completedOrder->placed_at)->not()->toBeNull()
+        ->and(Order::count())->toBe(1)
+        ->and($cart->completedOrder->transactions()->count())->toBe(1);
 });

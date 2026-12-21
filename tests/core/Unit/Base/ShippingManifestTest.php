@@ -13,6 +13,7 @@ use Lunar\Models\Price as PriceModel;
 use Lunar\Models\ProductVariant;
 use Lunar\Models\TaxClass;
 use Lunar\Models\TaxRateAmount;
+use Lunar\Tests\Core\Stubs\TestEstimatedShippingModifier;
 use Lunar\Tests\Core\Stubs\TestRecursiveShippingModifier;
 use Lunar\Tests\Core\TestCase;
 
@@ -116,7 +117,7 @@ test('can add multiple options', function () {
     expect($manifestOptions->last())->toBe($options->last());
 });
 
-test('cannot add the same option identifier more than once', function () {
+test('adding an option identifier again replaces the stored option', function () {
     expect(ShippingManifest::getOptions($this->cart))->toHaveCount(0);
 
     $taxClass = TaxClass::factory()->create();
@@ -136,12 +137,15 @@ test('cannot add the same option identifier more than once', function () {
             name: 'Basic Delivery',
             description: 'Basic Delivery',
             identifier: 'BASDEL',
-            price: new Price(500, $this->cart->currency, 1),
+            price: new Price(750, $this->cart->currency, 1),
             taxClass: $taxClass
         )
     );
 
-    expect(ShippingManifest::getOptions($this->cart))->toHaveCount(1);
+    $options = ShippingManifest::getOptions($this->cart);
+
+    expect($options)->toHaveCount(1)
+        ->and($options->first()->price->value)->toBe(750);
 });
 
 test('can clear options', function () {
@@ -284,4 +288,50 @@ test('can not re-enter shipping modifiers while resolving options', function () 
     // ApplyShipping and CalculateTax each resolve the shipping option once, so
     // a single calculate runs the modifiers twice. Neither run may re-enter.
     expect(TestRecursiveShippingModifier::$calls)->toEqual(2);
+});
+
+test('re-estimating shipping re-prices an option the modifiers already published', function () {
+    TestEstimatedShippingModifier::$qualifying = [];
+    app(ShippingModifiers::class)->add(TestEstimatedShippingModifier::class);
+
+    $local = $this->cart->getEstimatedShipping(['postcode' => 'LOCAL']);
+    $remote = $this->cart->getEstimatedShipping(['postcode' => 'REMOTE']);
+
+    expect($local->price->value)->toBe(500)
+        ->and($remote->price->value)->toBe(2500);
+});
+
+test('an option a modifier published for one cart is not offered to the next', function () {
+    $otherCart = Cart::factory()->create(['currency_id' => $this->cart->currency_id]);
+
+    TestEstimatedShippingModifier::$qualifying = [$this->cart->id];
+    app(ShippingModifiers::class)->add(TestEstimatedShippingModifier::class);
+
+    $forQualifyingCart = ShippingManifest::getOptions($this->cart)->pluck('identifier')->all();
+    $forOtherCart = ShippingManifest::getOptions($otherCart)->pluck('identifier')->all();
+
+    // The same cart stops qualifying, as when its basket drops below a threshold.
+    TestEstimatedShippingModifier::$qualifying = [];
+    $afterDroppingBelow = ShippingManifest::getOptions($this->cart)->pluck('identifier')->all();
+
+    expect($forQualifyingCart)->toContain('FREESHIP')
+        ->and($forOtherCart)->not->toContain('FREESHIP')
+        ->and($afterDroppingBelow)->not->toContain('FREESHIP');
+});
+
+test('an option added outside the modifiers stays in the manifest', function () {
+    ShippingManifest::addOption(new ShippingOption(
+        name: 'Basic Delivery',
+        description: 'Basic Delivery',
+        identifier: 'BASDEL',
+        price: new Price(500, $this->cart->currency, 1),
+        taxClass: TaxClass::factory()->create(),
+    ));
+
+    TestEstimatedShippingModifier::$qualifying = [];
+    app(ShippingModifiers::class)->add(TestEstimatedShippingModifier::class);
+
+    ShippingManifest::getOptions($this->cart);
+
+    expect(ShippingManifest::getOptions($this->cart)->pluck('identifier')->all())->toBe(['BASDEL', 'STD']);
 });

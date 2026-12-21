@@ -102,6 +102,18 @@ test('core model events are triggered with extended models', function () {
     );
 });
 
+test('extended model listeners can halt model events', function () {
+    $product = Lunar\Tests\Core\Stubs\Models\Product::factory()->create();
+
+    Event::listen(
+        'eloquent.deleting: '.Lunar\Tests\Core\Stubs\Models\Product::class,
+        fn () => false
+    );
+
+    expect($product->delete())->toBeFalse()
+        ->and(Product::find($product->id))->not->toBeNull();
+});
+
 test('multi-level extended model returns correct table name without prefix duplication', function () {
     $lunarProduct = new Product;
     $customProduct = new CustomProduct;
