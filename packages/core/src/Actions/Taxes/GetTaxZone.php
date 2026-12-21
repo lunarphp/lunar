@@ -10,7 +10,7 @@ class GetTaxZone
     public function execute(?Addressable $address = null)
     {
         if ($address && $address->postcode) {
-            $postcodeZone = app(GetTaxZonePostcode::class)->execute($address->postcode);
+            $postcodeZone = app(GetTaxZonePostcode::class)->execute($address->postcode, $address->country_id);
             if ($postcodeZone) {
                 return $postcodeZone->taxZone;
             }
