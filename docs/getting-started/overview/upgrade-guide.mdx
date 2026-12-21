@@ -37,6 +37,22 @@ Review the version-specific notes below for any additional steps required by the
 
 ---
 
+## 1.6
+
+### Low Impact
+
+#### The discount manager is now scoped to each request and job
+
+`Lunar\Base\DiscountManagerInterface`, which backs the `Discounts` facade, is now bound with `scoped()` instead of `singleton()`. In queue workers and Octane, the customer groups and channels set with `Discounts::customerGroup()` and `Discounts::channel()` no longer carry over to the next request or job. Customer groups taken from one cart while it is calculated no longer carry over to the next cart either.
+
+Discount types added with `Discounts::addType()` are unaffected: they are kept in a singleton `Lunar\Base\DiscountTypeRegistry` and stay registered for the life of the process.
+
+Code that stores the discount manager in a long-lived object, such as a singleton's constructor, now holds the instance for one request or job only. Resolve it when it is needed, or use the `Discounts` facade.
+
+`Discounts::getCustomerGroups()` and `Discounts::getChannels()` now return only what the application set. Before, after discounts were calculated, they could also return the default customer group and channel, or the groups of the last cart's customer.
+
+---
+
 ## 1.5
 
 <Warning>
