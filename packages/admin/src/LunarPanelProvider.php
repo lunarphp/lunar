@@ -42,7 +42,7 @@ class LunarPanelProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->scoped('lunar-panel', function (): LunarPanelManager {
+        $this->app->singleton('lunar-panel', function (): LunarPanelManager {
             return new LunarPanelManager;
         });
 
@@ -50,11 +50,11 @@ class LunarPanelProvider extends ServiceProvider
             return new Manifest;
         });
 
-        $this->app->scoped('lunar-activity-log', function (): ActivityLogManifest {
+        $this->app->singleton('lunar-activity-log', function (): ActivityLogManifest {
             return new ActivityLogManifest;
         });
 
-        $this->app->scoped('lunar-attribute-data', function (): AttributeData {
+        $this->app->singleton('lunar-attribute-data', function (): AttributeData {
             return new AttributeData;
         });
     }
