@@ -22,6 +22,7 @@ use Lunar\Base\CartLineModifiers;
 use Lunar\Base\CartModifiers;
 use Lunar\Base\CartSessionInterface;
 use Lunar\Base\DiscountManagerInterface;
+use Lunar\Base\DiscountTypeRegistry;
 use Lunar\Base\FieldTypeManifest;
 use Lunar\Base\FieldTypeManifestInterface;
 use Lunar\Base\ModelManifest;
@@ -197,7 +198,13 @@ class LunarServiceProvider extends ServiceProvider
             return $app->make(PaymentManager::class);
         });
 
-        $this->app->singleton(DiscountManagerInterface::class, function ($app) {
+        $this->app->singleton(DiscountTypeRegistry::class, function () {
+            return new DiscountTypeRegistry;
+        });
+
+        // Scoped, so the customer groups, channels and memoised discounts set
+        // for one request or queued job are not reused by the next.
+        $this->app->scoped(DiscountManagerInterface::class, function ($app) {
             return $app->make(DiscountManager::class);
         });
 
