@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Lunar\Exceptions\InvalidDataTypeValueException;
 use Lunar\Models\Currency;
 use Lunar\Models\Language;
 use Lunar\Models\Order;
@@ -63,4 +64,15 @@ test('can store last four correctly', function () {
             ]
         );
     }
+});
+
+test('refuses an amount that is not a whole number of minor units', function () {
+    $order = Order::factory()->create([
+        'user_id' => null,
+    ]);
+
+    expect(fn () => Transaction::factory()->create([
+        'order_id' => $order->id,
+        'amount' => 12.99,
+    ]))->toThrow(InvalidDataTypeValueException::class);
 });
