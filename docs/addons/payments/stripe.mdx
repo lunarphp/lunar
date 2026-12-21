@@ -262,6 +262,8 @@ use Lunar\Stripe\Facades\Stripe;
 Stripe::getCharges($paymentIntentId);
 ```
 
+This returns an empty collection when Stripe rejects the request, such as for an unknown intent. Other Stripe errors, such as timeouts, rate limits, and server errors, are thrown so callers don't mistake an outage for an intent with no charges.
+
 ## Capture and Refund
 
 When using the `manual` capture policy, payments are authorized but not captured immediately. The Lunar payments system can then be used to capture or refund transactions.
