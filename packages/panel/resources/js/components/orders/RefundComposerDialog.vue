@@ -11,6 +11,7 @@ import Select from '../Select.vue';
 import Textarea from '../Textarea.vue';
 import TextInput from '../TextInput.vue';
 import Toggle from '../Toggle.vue';
+import { formatMoney } from '../pricing';
 import type { RefundableLineData, ShippingLineData } from './types';
 
 interface Charge {
@@ -27,6 +28,8 @@ const props = defineProps<{
     charges: Charge[];
     availableToRefund: number;
     availableToRefundFormatted: string | null;
+    /** The order's currency; amounts above are in its major units. */
+    currency?: { code: string; decimal_places: number } | null;
     url: string;
     /** Pre-fills the manual adjustment field, e.g. from the settlement banner's variance. */
     prefillAdjustment?: number;
@@ -83,6 +86,11 @@ const linesAmount = computed(() =>
 const shippingAmount = computed(() => (form.shipping && shippingLine.value ? shippingLine.value.amount : 0));
 const adjustmentAmount = computed(() => Number(form.adjustment) || 0);
 const totalAmount = computed(() => linesAmount.value + shippingAmount.value + adjustmentAmount.value);
+const totalFormatted = computed(() =>
+    props.currency
+        ? formatMoney(Math.round(totalAmount.value * 10 ** props.currency.decimal_places), props.currency)
+        : totalAmount.value.toFixed(2),
+);
 const canConfirm = computed(() => totalAmount.value > 0 && totalAmount.value <= props.availableToRefund + 0.001);
 
 const close = (): void => emit('update:open', false);
@@ -177,7 +185,7 @@ const submit = (): void => {
         <template #footer>
             <div class="flex-1 text-[11.5px] text-ink-500 [font-variant-numeric:tabular-nums]">
                 <template v-if="totalAmount > 0">
-                    {{ t('orders.refund_total', { amount: totalAmount.toFixed(2) }) }}
+                    {{ t('orders.refund_total', { amount: totalFormatted }) }}
                     <span v-if="linesQuantity > 0">· {{ t('orders.refund_item_count', { count: linesQuantity }, linesQuantity) }}</span>
                 </template>
                 <span class="block text-ink-400">{{ t('orders.refund_available', { amount: availableToRefundFormatted }) }}</span>

@@ -203,6 +203,11 @@ class OrderShowController
             'outstandingFormatted' => $money($outstanding),
             'availableToRefund' => $toMajor($availableToRefund),
             'availableToRefundFormatted' => $money($availableToRefund),
+            // The refund composer formats the total it adds up client-side.
+            'currency' => $currency ? [
+                'code' => $currency->code,
+                'decimal_places' => $currency->decimal_places,
+            ] : null,
             'cancelReasons' => CancelReasons::all(),
             'notifications' => OrderNotifications::sendable(),
             'carriers' => Carriers::all()->map(fn (ShippingCarrier $carrier) => [

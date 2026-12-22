@@ -310,3 +310,34 @@ test('returns variant option values ordered by position', function () {
     expect($variant->load('values')->values->pluck('position')->all())
         ->toBe([1, 2, 3]);
 });
+
+test('returns variant option values in the product option order first', function () {
+    $product = Product::factory()->create();
+    $variant = ProductVariant::factory()->create(['product_id' => $product->id]);
+    $size = ProductOption::factory()->create();
+    $colour = ProductOption::factory()->create();
+
+    $product->productOptions()->attach([
+        $size->id => ['position' => 1],
+        $colour->id => ['position' => 2],
+    ]);
+
+    // The colour value sits earlier within its own option than the size value
+    // does within its, so ordering by value position alone puts colour first.
+    $large = ProductOptionValue::factory()->create([
+        'product_option_id' => $size->id,
+        'name' => ['en' => 'L'],
+        'position' => 3,
+    ]);
+    $charcoal = ProductOptionValue::factory()->create([
+        'product_option_id' => $colour->id,
+        'name' => ['en' => 'Charcoal'],
+        'position' => 1,
+    ]);
+
+    $variant->values()->attach([$charcoal->id, $large->id]);
+
+    expect($variant->getOption())->toBe('L, Charcoal')
+        ->and(ProductVariant::with('values')->find($variant->id)->values->pluck('id')->all())
+        ->toBe([$large->id, $charcoal->id]);
+});

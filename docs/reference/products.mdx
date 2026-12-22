@@ -404,7 +404,7 @@ Stock is a cached rollup derived from the variant's per-location stock levels an
 |:-------------|:-----|:--------------|:------------|
 | `product` | BelongsTo | `Lunar\Core\Models\Product` | The parent product |
 | `taxClass` | BelongsTo | `Lunar\Core\Models\TaxClass` | The variant's tax class |
-| `values` | BelongsToMany | `Lunar\Core\Models\ProductOptionValue` | The option values that make up this variant |
+| `values` | BelongsToMany | `Lunar\Core\Models\ProductOptionValue` | The option values that make up this variant, ordered by the product's option `position`, then by each value's `position` |
 | `prices` | HasMany | `Lunar\Core\Models\Price` | The variant's prices (via `HasPrices`) |
 | `images` | BelongsToMany | Media | Pivot: `primary`, `position` |
 | `stockLevels` | HasMany | `Lunar\Core\Models\StockLevel` | Per-location stock balances |

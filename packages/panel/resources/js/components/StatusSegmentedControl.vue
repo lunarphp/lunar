@@ -26,7 +26,9 @@ const selectedClass = (option: StatusOption): string =>
 </script>
 
 <template>
-    <div class="grid grid-flow-col auto-cols-fr gap-1 p-1 bg-surface-2 border border-line rounded-lg" role="radiogroup">
+    <!-- Columns size to their labels, so a long label takes the room a short
+         one leaves; one that still cannot fit wraps inside a taller button. -->
+    <div class="grid grid-flow-col auto-cols-auto gap-1 p-1 bg-surface-2 border border-line rounded-lg" role="radiogroup">
         <button
             v-for="option in options"
             :key="option.value"
@@ -34,7 +36,7 @@ const selectedClass = (option: StatusOption): string =>
             role="radio"
             :aria-checked="option.value === modelValue"
             :class="[
-                'h-[28px] px-2 rounded-md text-[12px] font-medium transition-[background-color,color,box-shadow] duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/35',
+                'min-h-[28px] px-2 py-1 rounded-md text-[12px] leading-tight font-medium transition-[background-color,color,box-shadow] duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/35',
                 option.value === modelValue
                     ? selectedClass(option)
                     : 'text-ink-500 hover:text-ink-900 hover:bg-surface/60',
